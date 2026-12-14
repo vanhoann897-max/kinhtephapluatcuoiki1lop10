@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="vi" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ôn Thi Chuyên Sâu GDKT&PL 10 - HK1 (2026 - 2027)</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tone.js for subtle feedback sounds without external audio URLs -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- Canvas Confetti for high-score celebration -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom smooth scrollbars and subtle micro-animations */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.4);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.6);
+        }
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .pulse-once {
+            animation: pulseOnce 0.35s ease-in-out;
+        }
+        @keyframes pulseOnce {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-indigo-500 selection:text-white">
+
+    <!-- ==================== HEADER ==================== -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-indigo-500/20 shrink-0">
+                    KT
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white leading-tight">
+                            Ôn Thi GDKT&PL 10
+                        </h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300">
+                            HK1 • 2026 - 2027
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Chuyên đề Bài 6 – Bài 10 (Kết nối tri thức)</p>
+                </div>
+            </div>
+
+            <!-- Stats & Quick Toggles -->
+            <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+                <!-- Overall Progress Badge -->
+                <div class="hidden md:flex items-center gap-2 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-200/70 dark:border-slate-700">
+                    <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Tiến độ:</span>
+                    <div class="w-20 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                        <div id="header-progress-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+                    </div>
+                    <span id="header-progress-text" class="text-xs font-bold text-emerald-600 dark:text-emerald-400">0%</span>
+                </div>
+
+                <!-- Streak Counter -->
+                <div title="Chuỗi trả lời đúng liên tiếp" class="flex items-center gap-1.5 bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 px-2.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold">
+                    <span>🔥</span>
+                    <span id="streak-count">0</span>
+                </div>
+
+                <!-- Sound Toggle -->
+                <button id="btn-sound" onclick="toggleSound()" title="Bật/Tắt âm thanh phản hồi" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                    <span id="sound-icon">🔊</span>
+                </button>
+
+                <!-- Dark Mode Toggle -->
+                <button id="btn-theme" onclick="toggleTheme()" title="Chuyển chế độ Sáng/Tối" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                    <span id="theme-icon">🌙</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="max-w-7xl mx-auto px-3 sm:px-6 pb-2.5 pt-1 overflow-x-auto">
+            <div class="flex items-center gap-1.5 sm:gap-2 min-w-max">
+                <button onclick="switchTab('practice')" id="tab-practice" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition bg-indigo-600 text-white shadow-sm">
+                    <span>📚</span> Luyện Chuyên Đề
+                </button>
+                <button onclick="switchTab('exam')" id="tab-exam" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <span>⏱️</span> Thi Thử 45 Phút
+                </button>
+                <button onclick="switchTab('review')" id="tab-review" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <span>⭐</span> Sổ Tay & Câu Sai
+                    <span id="review-badge" class="px-1.5 py-0.5 text-[11px] rounded-full bg-rose-100 text-rose-700 dark:bg-rose-900/60 dark:text-rose-300 font-bold">0</span>
+                </button>
+                <button onclick="switchTab('cheatsheet')" id="tab-cheatsheet" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <span>🧠</span> Lý Thuyết Trọng Tâm
+                </button>
+                <button onclick="switchTab('analytics')" id="tab-analytics" class="nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                    <span>📊</span> Thống Kê Điểm Yếu
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ==================== MAIN CONTAINER ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+        <!-- VIEW 1: PRACTICE MODE -->
+        <section id="view-practice" class="space-y-4 fade-in">
+            <!-- Filter & Control Bar -->
+            <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="filter-lesson" onchange="applyPracticeFilters()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="all">Tất cả chuyên đề (Bài 6 – Bài 10)</option>
+                        <option value="6">Bài 6: Thuế</option>
+                        <option value="7">Bài 7: Sản xuất kinh doanh & Mô hình SXKD</option>
+                        <option value="8">Bài 8: Tín dụng</option>
+                        <option value="9">Bài 9: Dịch vụ tín dụng</option>
+                        <option value="10">Bài 10: Lập kế hoạch tài chính cá nhân</option>
+                    </select>
+
+                    <select id="filter-type" onchange="applyPracticeFilters()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-medium bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="all">Tất cả dạng bài (Phần I & II)</option>
+                        <option value="mcq">Phần I: Trắc nghiệm 4 lựa chọn (59 câu)</option>
+                        <option value="tf">Phần II: Trắc nghiệm Đúng/Sai (5 câu lớn)</option>
+                    </select>
+                </div>
+
+                <!-- Anti-rote toggles -->
+                <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-xl">
+                        <input type="checkbox" id="toggle-shuffle-q" onchange="applyPracticeFilters()" class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+                        <span class="font-medium">Tráo thứ tự câu</span>
+                    </label>
+                    <label class="inline-flex items-center gap-2 cursor-pointer select-none bg-slate-100 dark:bg-slate-800 px-3 py-2 rounded-xl">
+                        <input type="checkbox" id="toggle-shuffle-opt" onchange="renderPracticeQuestion()" class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+                        <span class="font-medium">Tráo A/B/C/D</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Practice Workspace Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <!-- Question Card (8 cols) -->
+                <div class="lg:col-span-8 space-y-4">
+                    <div id="practice-card" class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <!-- Dynamic Question Content -->
+                    </div>
+
+                    <!-- Navigation Buttons -->
+                    <div class="flex items-center justify-between gap-3">
+                        <button onclick="prevPracticeQuestion()" class="px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-sm flex items-center gap-2 shadow-sm transition">
+                            <span>←</span> Câu trước
+                        </button>
+                        <span id="practice-counter" class="text-xs sm:text-sm font-bold text-slate-500 dark:text-slate-400">
+                            Câu 1 / 64
+                        </span>
+                        <button onclick="nextPracticeQuestion()" class="px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm flex items-center gap-2 shadow-sm transition">
+                            Câu tiếp <span>→</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Navigator Sidebar (4 cols) -->
+                <div class="lg:col-span-4 space-y-4">
+                    <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="font-bold text-sm text-slate-800 dark:text-slate-200">Bảng Câu Hỏi</h3>
+                            <button onclick="resetPracticeProgress()" class="text-xs text-rose-600 hover:underline font-medium">Làm lại bộ này</button>
+                        </div>
+                        <div id="practice-grid" class="grid grid-cols-6 sm:grid-cols-8 lg:grid-cols-6 gap-1.5 max-h-80 overflow-y-auto pr-1">
+                            <!-- Question pills -->
+                        </div>
+                        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-3 text-xs text-slate-500 dark:text-slate-400">
+                            <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-emerald-500 inline-block"></i> Đúng</span>
+                            <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-rose-500 inline-block"></i> Sai</span>
+                            <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-amber-400 inline-block"></i> Đánh dấu</span>
+                        </div>
+                    </div>
+
+                    <!-- Keyboard Shortcuts Hint -->
+                    <div class="bg-indigo-50/70 dark:bg-indigo-950/30 p-4 rounded-2xl border border-indigo-100 dark:border-indigo-900/50 text-xs text-indigo-800 dark:text-indigo-300 space-y-1.5">
+                        <p class="font-bold flex items-center gap-1.5">⌨️ Phím tắt thao tác nhanh:</p>
+                        <p>• Phím <kbd class="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border border-indigo-200 dark:border-indigo-700 font-mono">1-4</kbd> hoặc <kbd class="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border border-indigo-200 dark:border-indigo-700 font-mono">A-D</kbd>: Chọn nhanh đáp án</p>
+                        <p>• Phím mũi tên <kbd class="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border border-indigo-200 dark:border-indigo-700 font-mono">←</kbd> <kbd class="px-1.5 py-0.5 bg-white dark:bg-slate-800 rounded border border-indigo-200 dark:border-indigo-700 font-mono">→</kbd>: Chuyển câu trước / sau</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: MOCK EXAM MODE -->
+        <section id="view-exam" class="hidden space-y-5 fade-in">
+            <!-- Exam Intro Screen -->
+            <div id="exam-intro" class="max-w-2xl mx-auto bg-white dark:bg-slate-900 p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-center space-y-5">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-3xl">
+                    📝
+                </div>
+                <div class="space-y-2">
+                    <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+                        Đề Thi Thử Cuối Học Kì 1 (Chuẩn Cấu Trúc 2026 - 2027)
+                    </h2>
+                    <p class="text-sm text-slate-600 dark:text-slate-400">
+                        Mô phỏng phòng thi thật với ngân hàng câu hỏi trọng tâm Bài 6 – Bài 10, tự động tráo câu và tráo vị trí đáp án chống học vẹt.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200/70 dark:border-slate-700 text-xs sm:text-sm">
+                    <div>
+                        <span class="text-slate-500 dark:text-slate-400 block">Thời gian làm bài</span>
+                        <strong class="text-slate-900 dark:text-white text-base">45 Phút</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 dark:text-slate-400 block">Phần I (24 câu TN)</span>
+                        <strong class="text-indigo-600 dark:text-indigo-400 text-base">6.0 điểm (0.25đ/câu)</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 dark:text-slate-400 block">Phần II (4 câu Đ/S)</span>
+                        <strong class="text-emerald-600 dark:text-emerald-400 text-base">4.0 điểm (Lũy tiến)</strong>
+                    </div>
+                </div>
+
+                <div class="text-xs text-slate-500 dark:text-slate-400 bg-amber-50 dark:bg-amber-950/40 p-3 rounded-xl border border-amber-200/70 dark:border-amber-800/50 text-left">
+                    <strong>Quy tắc chấm điểm Phần II (Trắc nghiệm Đúng/Sai chuẩn Bộ GD&ĐT):</strong><br>
+                    • Đúng 1 ý trong câu: <strong>0.1 điểm</strong> | Đúng 2 ý: <strong>0.25 điểm</strong> | Đúng 3 ý: <strong>0.5 điểm</strong> | Đúng cả 4 ý: <strong>1.0 điểm</strong>.
+                </div>
+
+                <button onclick="startMockExam()" class="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-lg shadow-indigo-500/25 transition transform active:scale-95">
+                    🚀 Bắt Đầu Làm Bài Thi
+                </button>
+            </div>
+
+            <!-- Active Exam Workspace -->
+            <div id="exam-workspace" class="hidden space-y-4">
+                <!-- Top Sticky Exam Bar -->
+                <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-3">
+                        <span class="px-3 py-1 rounded-lg bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 font-mono font-extrabold text-base sm:text-lg flex items-center gap-1.5">
+                            ⏱️ <span id="exam-timer">45:00</span>
+                        </span>
+                        <span id="exam-answered-count" class="text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300">
+                            Đã làm: 0 / 28 câu
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="btn-submit-exam" onclick="confirmSubmitExam()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                            Nộp Bài & Chấm Điểm
+                        </button>
+                        <button id="btn-retake-exam" onclick="startMockExam()" class="hidden px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+                            🔄 Thi Đề Mới
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Exam Result Banner (Shown after submit) -->
+                <div id="exam-result-banner" class="hidden bg-gradient-to-r from-indigo-600 to-violet-600 text-white p-6 rounded-2xl shadow-lg space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                            <span class="text-xs uppercase tracking-wider font-bold text-indigo-200">Kết quả bài thi thử</span>
+                            <h3 id="exam-final-score" class="text-3xl sm:text-4xl font-extrabold mt-1">8.75 / 10 điểm</h3>
+                            <p id="exam-score-breakdown" class="text-sm text-indigo-100 mt-1">Phần I: 5.25đ • Phần II: 3.50đ</p>
+                        </div>
+                        <div id="exam-feedback-badge" class="px-4 py-2 rounded-xl bg-white/15 backdrop-blur-sm text-sm font-bold self-start sm:self-center">
+                            🎉 Xuất sắc! Sẵn sàng cho kì thi!
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                    <div class="lg:col-span-8 space-y-4">
+                        <div id="exam-question-card" class="bg-white dark:bg-slate-900 p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm">
+                            <!-- Current Exam Question -->
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <button onclick="prevExamQuestion()" class="px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-semibold text-sm">
+                                ← Câu trước
+                            </button>
+                            <span id="exam-q-indicator" class="text-sm font-bold text-slate-500">Câu 1 / 28</span>
+                            <button onclick="nextExamQuestion()" class="px-4 py-3 rounded-xl bg-indigo-600 text-white font-semibold text-sm">
+                                Câu tiếp →
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-4">
+                        <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                            <h3 class="font-bold text-sm">Phiếu Trả Lời (Question Navigator)</h3>
+                            <div id="exam-nav-grid" class="grid grid-cols-7 gap-1.5">
+                                <!-- Pills 1..28 -->
+                            </div>
+                            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-3 text-xs text-slate-500">
+                                <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-indigo-600 inline-block"></i> Đã chọn</span>
+                                <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-amber-400 inline-block"></i> Xem lại</span>
+                                <span class="flex items-center gap-1"><i class="w-3 h-3 rounded bg-slate-200 dark:bg-slate-700 inline-block"></i> Chưa làm</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: SMART REVIEW (WRONG & BOOKMARKED) -->
+        <section id="view-review" class="hidden space-y-4 fade-in">
+            <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Sổ Tay Câu Sai & Câu Đánh Dấu Sao</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Hệ thống tự động lưu lại những câu bạn từng làm sai hoặc bấm sao (⭐) để ôn khắc sâu cho tới khi làm đúng.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="setReviewFilter('all')" id="rev-btn-all" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">Tất cả</button>
+                    <button onclick="setReviewFilter('wrong')" id="rev-btn-wrong" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Câu từng sai</button>
+                    <button onclick="setReviewFilter('star')" id="rev-btn-star" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Đánh dấu sao</button>
+                </div>
+            </div>
+
+            <div id="review-list" class="space-y-4">
+                <!-- Rendered wrong/bookmarked cards -->
+            </div>
+        </section>
+
+        <!-- VIEW 4: CHEAT SHEET (LÝ THUYẾT TRỌNG TÂM) -->
+        <section id="view-cheatsheet" class="hidden space-y-5 fade-in">
+            <div class="bg-gradient-to-r from-indigo-600 to-blue-600 text-white p-6 rounded-2xl shadow-sm">
+                <h2 class="text-xl sm:text-2xl font-extrabold">Hệ Thống Kiến Thức Trọng Tâm (Bài 6 – Bài 10)</h2>
+                <p class="text-sm text-indigo-100 mt-1">Tóm tắt cô đọng theo SGK Giáo dục Kinh tế và Pháp luật 10 (Kết nối tri thức với cuộc sống) phục vụ tra cứu siêu tốc.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <!-- Bài 6 -->
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 font-bold text-xs">BÀI 6</span>
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white">THUẾ</h3>
+                    </div>
+                    <ul class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc pl-4">
+                        <li><strong>Khái niệm:</strong> Thuế là khoản nộp ngân sách nhà nước <em>bắt buộc</em> của tổ chức, hộ gia đình, hộ kinh doanh, cá nhân theo quy định của các luật thuế.</li>
+                        <li><strong>3 Vai trò cốt lõi:</strong> (1) Nguồn thu quan trọng nhất của NSNN; (2) Công cụ điều tiết vĩ mô nền kinh tế, kích thích đầu tư; (3) Điều tiết thu nhập, thực hiện công bằng xã hội.</li>
+                        <li><strong>Phân loại thuế:</strong>
+                            <br>• <em>Thuế trực thu</em> (người nộp = người chịu thuế): Thuế thu nhập doanh nghiệp (TNDN), Thuế thu nhập cá nhân (TNCN).
+                            <br>• <em>Thuế gián thu</em> (cộng vào giá bán, người tiêu dùng chịu): Thuế giá trị gia tăng (GTGT), Thuế tiêu thụ đặc biệt (TTĐB), Thuế xuất nhập khẩu, Thuế bảo vệ môi trường (BVMT).
+                        </li>
+                        <li><strong>Quyền & Nghĩa vụ:</strong> Được giữ bí mật thông tin, được hướng dẫn/cung cấp thông tin, hưởng ưu đãi; Nghĩa vụ đăng ký mã số thuế, kê khai trung thực, nộp đủ và đúng hạn.</li>
+                    </ul>
+                </div>
+
+                <!-- Bài 7 -->
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-bold text-xs">BÀI 7</span>
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white">SẢN XUẤT KINH DOANH & MÔ HÌNH SXKD</h3>
+                    </div>
+                    <ul class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc pl-4">
+                        <li><strong>Sản xuất kinh doanh:</strong> Sử dụng sức lao động, vốn, kỹ thuật, tài nguyên tạo ra hàng hóa/dịch vụ cung cấp cho thị trường nhằm thu lợi nhuận (thuộc <em>chủ thể sản xuất</em>).</li>
+                        <li><strong>Kinh tế hộ gia đình:</strong> Do cá nhân hoặc thành viên hộ gia đình làm chủ, quy mô nhỏ, chỉ đăng ký kinh doanh tại <strong>1 địa điểm</strong>, chịu trách nhiệm bằng toàn bộ tài sản.</li>
+                        <li><strong>Hợp tác xã (Kinh tế tập thể):</strong> Sở hữu tập thể, có <strong>tư cách pháp nhân</strong>, thành lập tự nguyện, tương trợ lẫn nhau; quản lý bình đẳng, dân chủ (mỗi thành viên 1 phiếu biểu quyết, không phát hành cổ phiếu).</li>
+                        <li><strong>Mô hình Doanh nghiệp:</strong>
+                            <br>• <em>Doanh nghiệp tư nhân:</em> 1 cá nhân làm chủ, chịu trách nhiệm vô hạn bằng toàn bộ tài sản.
+                            <br>• <em>Công ty TNHH 2 thành viên trở lên:</em> Có từ <strong>2 đến 50 thành viên</strong> là tổ chức, cá nhân.
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Bài 8 -->
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-700 dark:text-amber-300 font-bold text-xs">BÀI 8</span>
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white">TÍN DỤNG</h3>
+                    </div>
+                    <ul class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc pl-4">
+                        <li><strong>Khái niệm:</strong> Quan hệ kinh tế giữa chủ thể sở hữu (người cho vay) và chủ thể sử dụng nguồn vốn nhàn rỗi (người vay), theo nguyên tắc <strong>hoàn trả có kỳ hạn cả vốn gốc và lãi</strong>.</li>
+                        <li><strong>3 Đặc điểm nhận diện:</strong> (1) Dựa trên cơ sở <em>lòng tin</em>; (2) Có tính <em>tạm thời</em> (nhường quyền sử dụng vốn trong thời hạn nhất định); (3) Có tính <em>hoàn trả</em> vô điều kiện cả gốc và lãi khi đến hạn.</li>
+                        <li><strong>Vai trò:</strong> Tập trung vốn nhàn rỗi, thúc đẩy mở rộng sản xuất kinh doanh, ổn định đời sống và tiêu dùng.</li>
+                    </ul>
+                </div>
+
+                <!-- Bài 9 -->
+                <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/50 text-sky-700 dark:text-sky-300 font-bold text-xs">BÀI 9</span>
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white">DỊCH VỤ TÍN DỤNG</h3>
+                    </div>
+                    <ul class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-2 list-disc pl-4">
+                        <li><strong>Tín dụng ngân hàng:</strong> Trung gian huy động vốn và cho vay:
+                            <br>• <em>Cho vay thế chấp:</em> Bắt buộc có <strong>tài sản đảm bảo</strong>.
+                            <br>• <em>Cho vay tín chấp:</em> Dựa vào <strong>uy tín</strong>, không cần tài sản đảm bảo (hạn chế: thời gian vay ngắn, lãi suất cao hơn).
+                            <br>• <em>Cho vay trả góp:</em> Trả lãi hàng tháng kèm một phần nợ gốc.
+                        </li>
+                        <li><strong>Tín dụng thương mại:</strong> Doanh nghiệp bán chịu hàng hóa cho doanh nghiệp khác (<em>không có sự tham gia của hệ thống ngân hàng</em>).</li>
+                        <li><strong>Tín dụng nhà nước:</strong> Huy động qua trái phiếu chính phủ/kho bạc hoặc cho vay ưu đãi từ NSNN qua <strong>Ngân hàng Chính sách xã hội</strong> (ví dụ: cho vay học sinh, sinh viên khó khăn).</li>
+                    </ul>
+                </div>
+
+                <!-- Bài 10 -->
+                <div class="md:col-span-2 bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                    <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-violet-100 dark:bg-violet-900/50 text-violet-700 dark:text-violet-300 font-bold text-xs">BÀI 10</span>
+                        <h3 class="font-bold text-base text-slate-900 dark:text-white">LẬP KẾ HOẠCH TÀI CHÍNH CÁ NHÂN</h3>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs sm:text-sm">
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700">
+                            <strong class="text-indigo-600 dark:text-indigo-400 block mb-1">1. Kế hoạch Ngắn hạn</strong>
+                            <p class="text-slate-600 dark:text-slate-300">Thời gian: <strong>Dưới 3 tháng</strong>.<br>Gắn với số tiền nhỏ, mục tiêu chi tiêu/tiết kiệm ngắn ngày (mua quà sinh nhật sau 2 tháng...).</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700">
+                            <strong class="text-emerald-600 dark:text-emerald-400 block mb-1">2. Kế hoạch Trung hạn</strong>
+                            <p class="text-slate-600 dark:text-slate-300">Thời gian: <strong>Từ 3 đến 6 tháng</strong>.<br>Mục tiêu vừa phải (chuẩn bị sách vở/quần áo cho năm học mới sau vài tháng...).</p>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/60 dark:border-slate-700">
+                            <strong class="text-amber-600 dark:text-amber-400 block mb-1">3. Kế hoạch Dài hạn</strong>
+                            <p class="text-slate-600 dark:text-slate-300">Thời gian: <strong>Trên 6 tháng</strong>.<br>Số tiền lớn, bao hàm cả mục tiêu ngắn và trung hạn (tiết kiệm 1 năm hoặc từ lớp 10 đến lớp 12).</p>
+                        </div>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300">
+                        <strong>Nguyên tắc xử lý:</strong> Khi chi tiêu vượt mức quy định, phải <strong>cắt giảm các khoản chi không thiết yếu</strong>. Kiểm soát tài chính cá nhân giúp sử dụng tiền hiệu quả, chủ động thực hiện mục tiêu.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 5: ANALYTICS (THỐNG KÊ ĐIỂM YẾU) -->
+        <section id="view-analytics" class="hidden space-y-5 fade-in">
+            <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white">Phân Tích Mức Độ Thành Thạo Từng Chuyên Đề</h2>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Dữ liệu tổng hợp từ quá trình luyện tập giúp bạn phát hiện bài học còn yếu để tập trung ôn kỹ.</p>
+                    </div>
+                    <button onclick="confirmClearAllData()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 text-xs font-bold border border-rose-200 dark:border-rose-800">
+                        🗑️ Xóa toàn bộ lịch sử học
+                    </button>
+                </div>
+
+                <div id="analytics-bars" class="space-y-4">
+                    <!-- Dynamic progress bars for Bài 6 to Bài 10 -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Custom Confirmation Modal (Replaces window.confirm/alert) -->
+    <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+        <div class="bg-white dark:bg-slate-900 max-w-md w-full p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl space-y-4 fade-in">
+            <h3 id="modal-title" class="text-lg font-extrabold text-slate-900 dark:text-white">Xác nhận</h3>
+            <p id="modal-message" class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed"></p>
+            <div class="flex items-center justify-end gap-2 pt-2">
+                <button id="modal-cancel" onclick="closeModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 text-sm font-semibold">Hủy</button>
+                <button id="modal-confirm" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs sm:text-sm font-semibold shadow-xl">
+    </div>
+
+    <script>
+        // ==================== 1. FULL QUESTION BANK (59 MCQ + 5 TRUE/FALSE) ====================
+        const QUESTION_BANK = [
+            // --- PHẦN I: 59 CÂU TRẮC NGHIỆM NHIỀU LỰA CHỌN ---
+            {
+                id: "mcq_1", num: 1, type: "mcq", lesson: 6,
+                question: "Doanh nghiệp sản xuất ô tô A bán xe ô tô, trong quá trình vận hành, thứ này thải khói bụi từ xe ô tô gây ô nhiễm môi trường. Vậy doanh nghiệp A phải đóng loại thuế gì?",
+                options: ["Thuế giá trị gia tăng.", "Thuế bảo vệ môi trường.", "Thuế nhập khẩu.", "Thuế tiêu thụ đặc biệt."],
+                answer: 1,
+                explanation: "Hàng hóa khi sử dụng gây tác động xấu đến môi trường (thải khói bụi gây ô nhiễm môi trường) thuộc diện chịu thuế bảo vệ môi trường."
+            },
+            {
+                id: "mcq_2", num: 2, type: "mcq", lesson: 6,
+                question: "Theo quy định của Luật Quản lý thuế, người nộp thuế có trách nhiệm:",
+                options: ["được giữ bí mật thông tin người nộp thuế.", "được hưởng ưu đãi về thuế.", "được cung cấp thông tin về thuế.", "đăng ký mã số thuế khi kinh doanh."],
+                answer: 3,
+                explanation: "Các phương án A, B, C là quyền của người nộp thuế; đăng ký mã số thuế khi kinh doanh là trách nhiệm (nghĩa vụ) bắt buộc."
+            },
+            {
+                id: "mcq_3", num: 3, type: "mcq", lesson: 6,
+                question: "Vai trò nào sau đây không phải của thuế?",
+                options: [
+                    "Thuế là nguồn thu quan trọng nhất của ngân sách nhà nước.",
+                    "Thuế là công cụ kích thích đầu tư nhằm thúc đẩy tăng trưởng kinh tế.",
+                    "Thuế thực hiện công bằng xã hội.",
+                    "Thuế là công cụ quản lí để điều tiết thu nhập."
+                ],
+                answer: 3,
+                explanation: "Theo SGK GDKT&PL 10 Bài 6, thuế có 3 vai trò chính: nguồn thu quan trọng nhất của NSNN; công cụ điều tiết vĩ mô nền kinh tế/kích thích đầu tư; góp phần điều tiết thu nhập và thực hiện công bằng xã hội (không phải 'công cụ quản lí để điều tiết thu nhập')."
+            },
+            {
+                id: "mcq_4", num: 4, type: "mcq", lesson: 6,
+                question: "Theo quy định của Luật Quản lý thuế, người nộp thuế có quyền được:",
+                options: ["giữ bí mật thông tin về người nộp thuế.", "khai báo không trung thực về loại thuế.", "tự quyết định thời gian nộp thuế.", "tự quyết định địa điểm nộp thuế."],
+                answer: 0,
+                explanation: "Người nộp thuế có quyền được cơ quan quản lý thuế giữ bí mật thông tin theo quy định của pháp luật."
+            },
+            {
+                id: "mcq_5", num: 5, type: "mcq", lesson: 6,
+                question: "Khoản thuế tính trên giá trị tăng thêm của hàng hoá, dịch vụ phát sinh trong quá trình từ sản xuất, lưu thông đến tiêu dùng là thuế:",
+                options: ["giá trị gia tăng.", "thu nhập doanh nghiệp.", "xuất nhập khẩu.", "tiêu thụ đặc biệt."],
+                answer: 0,
+                explanation: "Đây là định nghĩa chuẩn xác của Thuế giá trị gia tăng (GTGT/VAT)."
+            },
+            {
+                id: "mcq_6", num: 6, type: "mcq", lesson: 6,
+                question: "Những người có thu nhập cao trong doanh nghiệp phải trích một khoản tiền từ phần thu nhập để nộp vào ngân sách nhà nước theo loại thuế gì?",
+                options: ["Thuế giá trị gia tăng.", "Thuế thu nhập cá nhân.", "Thuế tiêu thụ đặc biệt.", "Thuế nhập khẩu."],
+                answer: 1,
+                explanation: "Cá nhân có thu nhập chịu thuế đạt mức quy định phải trích một phần thu nhập nộp vào NSNN thông qua Thuế thu nhập cá nhân (TNCN)."
+            },
+            {
+                id: "mcq_7", num: 7, type: "mcq", lesson: 6,
+                question: "Loại thuế nào dưới đây có đặc điểm đó là người nộp thuế đồng thời là người chịu thuế?",
+                options: ["Thuế trực thu.", "Thuế gián thu.", "Thuế xuất khẩu.", "Thuế nhập khẩu."],
+                answer: 0,
+                explanation: "Thuế trực thu điều tiết trực tiếp vào thu nhập/tài sản của người nộp thuế nên người nộp thuế đồng thời là người chịu thuế."
+            },
+            {
+                id: "mcq_8", num: 8, type: "mcq", lesson: 6,
+                question: "Loại thuế nào dưới đây mà nhà nước thông qua việc thu thuế của người sản xuất, kinh doanh dịch vụ, hàng hóa nhằm động viên thu nhập một phần của người tiêu dùng sử dụng dịch vụ hàng hóa?",
+                options: ["Thuế trực thu.", "Thuế gián thu.", "Thuế thu nhập doanh nghiệp.", "Thuế thu nhập cá nhân."],
+                answer: 1,
+                explanation: "Thuế gián thu được cộng vào giá bán hàng hóa, dịch vụ; doanh nghiệp là người nộp thay nhưng người tiêu dùng mới là người chịu thuế thực tế."
+            },
+            {
+                id: "mcq_9", num: 9, type: "mcq", lesson: 6,
+                question: "Loại thuế nào dưới đây là hình thức thuế trực thu?",
+                options: ["Thuế thu nhập doanh nghiệp.", "Thuế giá trị gia tăng.", "Thuế tiêu thụ đặc biệt.", "Thuế bảo vệ môi trường."],
+                answer: 0,
+                explanation: "Thuế thu nhập doanh nghiệp (TNDN) là thuế trực thu. Các loại thuế B, C, D đều là thuế gián thu."
+            },
+            {
+                id: "mcq_10", num: 10, type: "mcq", lesson: 6,
+                question: "Loại thuế thu vào các hàng hóa, dịch vụ đặc biệt được gọi là thuế:",
+                options: ["tiêu thụ đặc biệt.", "thu nhập cá nhân.", "giá trị gia tăng.", "thu nhập doanh nghiệp."],
+                answer: 0,
+                explanation: "Thuế tiêu thụ đặc biệt đánh vào một số hàng hóa, dịch vụ mang tính chất xa xỉ hoặc cần hạn chế tiêu dùng (rượu, bia, thuốc lá, ô tô dưới 24 chỗ...)."
+            },
+            {
+                id: "mcq_11", num: 11, type: "mcq", lesson: 6,
+                question: "Phát biểu nào dưới đây là sai về khái niệm thuế?",
+                options: [
+                    "Thuế là khoản nộp ngân sách nhà nước mang tính bắt buộc khi kinh doanh.",
+                    "Thuế là khoản nộp ngân sách nhà nước mang tính tự nguyện khi kinh doanh.",
+                    "Việc nộp thuế của các chủ thể kinh doanh tuân theo quy định pháp luật về thuế.",
+                    "Các chủ thể kinh doanh có quyền và nghĩa vụ khi thực hiện pháp luật về thuế."
+                ],
+                answer: 1,
+                explanation: "Thuế mang tính chất bắt buộc theo luật định, không mang tính tự nguyện hay đối giá trực tiếp."
+            },
+            {
+                id: "mcq_12", num: 12, type: "mcq", lesson: 7,
+                question: "Quá trình con người sử dụng sức lao động, vốn, kỹ thuật, tài nguyên thiên nhiên để tạo ra hàng hóa, dịch vụ cung cấp cho thị trường và thu được lợi nhuận được gọi là hoạt động:",
+                options: ["lao động nghệ thuật.", "chính trị - xã hội.", "thực nghiệm khoa học.", "sản xuất kinh doanh."],
+                answer: 3,
+                explanation: "Khái niệm sản xuất kinh doanh trong SGK Bài 7: kết hợp các yếu tố đầu vào tạo ra hàng hóa/dịch vụ bán ra thị trường thu lợi nhuận."
+            },
+            {
+                id: "mcq_13", num: 13, type: "mcq", lesson: 7,
+                question: "Xét về loại hình, mô hình kinh tế hợp tác xã được dựa trên hình thức sở hữu nào dưới đây?",
+                options: ["Sở hữu tư nhân.", "Sở hữu tập thể.", "Sở hữu nhà nước.", "Tư nhân và cá thể."],
+                answer: 1,
+                explanation: "Hợp tác xã là tổ chức kinh tế tập thể, đồng sở hữu dựa trên hình thức sở hữu tập thể của các thành viên."
+            },
+            {
+                id: "mcq_14", num: 14, type: "mcq", lesson: 7,
+                question: "Doanh nghiệp do một cá nhân làm chủ và tự chịu trách nhiệm bằng toàn bộ tài sản của mình về các hoạt động của công ty là mô hình doanh nghiệp:",
+                options: ["tư nhân.", "hợp tác xã.", "công ty hợp danh.", "nhà nước."],
+                answer: 0,
+                explanation: "Doanh nghiệp tư nhân do một cá nhân làm chủ và chịu trách nhiệm vô hạn bằng toàn bộ tài sản của mình."
+            },
+            {
+                id: "mcq_15", num: 15, type: "mcq", lesson: 7,
+                question: "Mô hình sản xuất kinh doanh với các thành viên có tài sản chung, cùng đóng góp công sức để sản xuất kinh doanh được gọi là gì?",
+                options: ["Mô hình kinh tế hộ gia đình.", "Mô hình kinh tế doanh nghiệp.", "Mô hình kinh tế hợp tác xã.", "Mô hình kinh tế tư nhân."],
+                answer: 2,
+                explanation: "Hợp tác xã là mô hình kinh tế tập thể mà các thành viên có tài sản chung, cùng góp vốn và góp sức sản xuất kinh doanh."
+            },
+            {
+                id: "mcq_16", num: 16, type: "mcq", lesson: 7,
+                question: "Mô hình kinh tế nào dưới đây là tổ chức kinh tế có tư cách pháp nhân, được thành lập trên tinh thần tự nguyện tương trợ lẫn nhau của các thành viên?",
+                options: ["Doanh nghiệp tư nhân.", "Công ty cổ phần.", "Mô hình kinh tế hợp tác xã.", "Mô hình kinh tế hộ gia đình."],
+                answer: 2,
+                explanation: "Hợp tác xã có tư cách pháp nhân, được thành lập trên tinh thần tự nguyện, tương trợ lẫn nhau giữa các thành viên."
+            },
+            {
+                id: "mcq_17", num: 17, type: "mcq", lesson: 7,
+                question: "Là tổ chức có tên riêng, có tài sản, có trụ sở giao dịch, được thành lập hoặc đăng ký thành lập theo quy định của pháp luật nhằm mục đích kinh doanh là nội dung của khái niệm:",
+                options: ["hội đồng quản trị.", "công ty hợp danh.", "chủ tịch hội đồng quản trị.", "doanh nghiệp."],
+                answer: 3,
+                explanation: "Theo Luật Doanh nghiệp và SGK Bài 7, đây là định nghĩa chính xác của Doanh nghiệp."
+            },
+            {
+                id: "mcq_18", num: 18, type: "mcq", lesson: 7,
+                question: "Nội dung nào đúng về mô hình công ty trách nhiệm hữu hạn từ 2 thành viên trở lên?",
+                options: [
+                    "Có từ 2 đến 50 thành viên là tổ chức, cá nhân.",
+                    "Có từ 2 đến 40 thành viên là tổ chức, cá nhân.",
+                    "Có từ 2 đến 30 thành viên là tổ chức, cá nhân.",
+                    "Có từ 2 đến 50 thành viên là cá nhân."
+                ],
+                answer: 0,
+                explanation: "Công ty TNHH hai thành viên trở lên có tối thiểu 2 và tối đa 50 thành viên có thể là tổ chức hoặc cá nhân."
+            },
+            {
+                id: "mcq_19", num: 19, type: "mcq", lesson: 8,
+                question: "Nội dung nào dưới đây phản ánh tính tạm thời của việc sử dụng dịch vụ tín dụng?",
+                options: [
+                    "Nhường quyền sử dụng tạm thời một lượng vốn trong thời gian vô hạn.",
+                    "Nhường quyền sử dụng tạm thời một lượng vốn trong thời gian nhất định.",
+                    "Tăng trưởng vốn cá nhân cho người khác.",
+                    "Chuyển giao hoàn toàn quyền sử dụng một lượng vốn."
+                ],
+                answer: 1,
+                explanation: "Tính tạm thời của tín dụng thể hiện ở việc người cho vay chỉ nhường quyền sử dụng vốn trong một thời hạn nhất định, hết hạn phải hoàn trả."
+            },
+            {
+                id: "mcq_20", num: 20, type: "mcq", lesson: 8,
+                question: "Tín dụng là khái niệm thể hiện quan hệ kinh tế giữa chủ thể sở hữu (người cho vay) và chủ thể sử dụng nguồn vốn nhàn rỗi (người vay), theo nguyên tắc hoàn trả có kỳ hạn:",
+                options: ["nguyên tiền gốc ban đầu.", "nguyên tiền lãi phải trả.", "lãi số vốn ban đầu.", "cả vốn gốc và lãi."],
+                answer: 3,
+                explanation: "Nguyên tắc cơ bản của tín dụng là hoàn trả có kỳ hạn cả vốn gốc ban đầu và tiền lãi phát sinh."
+            },
+            {
+                id: "mcq_21", num: 21, type: "mcq", lesson: 8,
+                question: "Một trong những căn cứ quan trọng để thực hiện hình thức tín dụng cho vay thế chấp được thực hiện là người vay phải có:",
+                options: ["đầy đủ quan hệ nhân thân.", "tài sản đảm bảo.", "địa vị chính trị.", "tư cách pháp nhân."],
+                answer: 1,
+                explanation: "Cho vay thế chấp bắt buộc người vay phải có tài sản đảm bảo (bất động sản, ô tô, sổ tiết kiệm...) có giá trị tương đương nghĩa vụ trả nợ."
+            },
+            {
+                id: "mcq_22", num: 22, type: "mcq", lesson: 8,
+                question: "Cho vay tín chấp dựa vào đặc điểm nào của người vay?",
+                options: [
+                    "Uy tín của người vay và có tài sản đảm bảo.",
+                    "Uy tín của người vay và không cần tài sản đảm bảo.",
+                    "Có tài sản đảm bảo.",
+                    "Là công chức, viên chức nhà nước."
+                ],
+                answer: 1,
+                explanation: "Cho vay tín chấp dựa hoàn toàn vào uy tín, khả năng trả nợ của người vay mà không cần tài sản đảm bảo."
+            },
+            {
+                id: "mcq_23", num: 23, type: "mcq", lesson: 9,
+                question: "Người mua tham gia mua trái phiếu chính phủ để được hưởng lãi suất vay thuộc dịch vụ tín dụng nào?",
+                options: ["Tín dụng ngân hàng.", "Tín dụng nhà nước.", "Tín dụng thương mại.", "Tín dụng tiêu dùng."],
+                answer: 1,
+                explanation: "Phát hành trái phiếu chính phủ, tín phiếu kho bạc để huy động vốn nhàn rỗi trong dân cư là hình thức của Tín dụng nhà nước."
+            },
+            {
+                id: "mcq_24", num: 24, type: "mcq", lesson: 8,
+                question: "Một trong những đặc điểm của tín dụng là có tính:",
+                options: ["một phía.", "tạm thời.", "cưỡng chế.", "bắt buộc."],
+                answer: 1,
+                explanation: "Tín dụng có 3 đặc điểm: dựa trên lòng tin, có tính tạm thời, và có tính hoàn trả cả gốc và lãi."
+            },
+            {
+                id: "mcq_25", num: 25, type: "mcq", lesson: 8,
+                question: "Đến thời hạn tín dụng, người vay có nghĩa vụ và trách nhiệm gì?",
+                options: [
+                    "Hoàn trả cả vốn gốc và lãi vô điều kiện.",
+                    "Hoàn trả vốn gốc vô điều kiện.",
+                    "Hoàn trả lãi vô điều kiện.",
+                    "Hoàn trả vốn gốc hoặc lãi."
+                ],
+                answer: 0,
+                explanation: "Đến hạn, người vay có trách nhiệm hoàn trả đầy đủ cả vốn gốc và tiền lãi vô điều kiện như đã cam kết."
+            },
+            {
+                id: "mcq_26", num: 26, type: "mcq", lesson: 9,
+                question: "Sự chênh lệch giữa chi phí sử dụng tiền mặt và mua tín dụng được hiểu là:",
+                options: [
+                    "chi phí sử dụng tiền mặt.",
+                    "chi phí mua tín dụng.",
+                    "số tiền phải trả cho việc sử dụng tín dụng, bao gồm số tiền vay và lãi suất cho vay.",
+                    "khoản chi phí phản ánh sự chênh lệch giữa số tiền vay và số tiền lãi."
+                ],
+                answer: 2,
+                explanation: "Khi sử dụng dịch vụ tín dụng thay vì tiền mặt, người dùng phải chi trả tổng số tiền bao gồm tiền gốc vay và tiền lãi suất cho vay."
+            },
+            {
+                id: "mcq_27", num: 27, type: "mcq", lesson: 8,
+                question: "Nội dung nào dưới đây không đúng khi nói về đặc điểm của tín dụng?",
+                options: [
+                    "Tín dụng dựa trên sự chuyển nhượng tài sản không thời hạn hoặc có tính hoàn trả.",
+                    "Tín dụng dựa trên sự chuyển giao tạm thời quyền sử dụng vốn cho bên vay.",
+                    "Tín dụng dựa trên cơ sở lòng tin giữa người đi vay và người cho vay.",
+                    "Tín dụng dựa trên nguyên tắc không chỉ hoàn trả lãi, mà còn trả cả vốn."
+                ],
+                answer: 0,
+                explanation: "Tín dụng luôn có thời hạn nhất định (tính tạm thời), không bao giờ chuyển nhượng 'không thời hạn'."
+            },
+            {
+                id: "mcq_28", num: 28, type: "mcq", lesson: 9,
+                question: "Với loại hình tín dụng nhà nước, nhà nước cung cấp dịch vụ tín dụng cho các chủ thể của nền kinh tế thông qua việc:",
+                options: ["cho vay đầu tư hỗ trợ.", "phát hành thẻ tiêu dùng.", "đầu tư mua vàng tích trữ.", "cấp tiền không thu hồi."],
+                answer: 0,
+                explanation: "Nhà nước cung cấp tín dụng thông qua cho vay đầu tư hỗ trợ phát triển, cho vay ưu đãi hộ nghèo, học sinh sinh viên..."
+            },
+            {
+                id: "mcq_29", num: 29, type: "mcq", lesson: 9,
+                question: "Hình thức vay tín dụng ngân hàng nào sau đây người vay phải trả lãi hàng tháng và một phần nợ gốc?",
+                options: ["Vay thấu chi.", "Vay tín chấp.", "Vay thế chấp.", "Vay trả góp."],
+                answer: 3,
+                explanation: "Vay trả góp chia đều nghĩa vụ trả nợ thành các kỳ hạn (thường hàng tháng), mỗi kỳ trả tiền lãi kèm một phần nợ gốc."
+            },
+            {
+                id: "mcq_30", num: 30, type: "mcq", lesson: 9,
+                question: "Một trong những hạn chế khi thực hiện hình thức tín dụng cho vay tín chấp là:",
+                options: ["thời gian cho vay ngắn.", "phải chứng minh nhiều tài sản.", "thời hạn trả nợ rất lâu dài.", "bên vay chuẩn bị nhiều hồ sơ."],
+                answer: 0,
+                explanation: "Vì không có tài sản đảm bảo nên vay tín chấp thường có hạn mức thấp, lãi suất cao hơn và thời gian cho vay ngắn."
+            },
+            {
+                id: "mcq_31", num: 31, type: "mcq", lesson: 9,
+                question: "Hình thức tín dụng nào dưới đây không có sự tham gia của hệ thống ngân hàng?",
+                options: ["Tín dụng thương mại.", "Tín dụng ngân hàng.", "Tín dụng nhà nước.", "Cho vay thế chấp."],
+                answer: 0,
+                explanation: "Tín dụng thương mại diễn ra trực tiếp giữa các doanh nghiệp thông qua việc mua bán chịu hàng hóa, không thông qua trung gian ngân hàng."
+            },
+            {
+                id: "mcq_32", num: 32, type: "mcq", lesson: 10,
+                question: "Bản kế hoạch thu chi giúp quản lí tiền bạc của cá nhân bao gồm các quyết định về hoạt động tài chính như thu nhập, chi tiêu, tiết kiệm, đầu tư... để thực hiện những mục tiêu tài chính của cá nhân được gọi là:",
+                options: ["Kế hoạch tài chính gia đình.", "Kế hoạch tài chính doanh nghiệp.", "Kế hoạch tài chính cá nhân.", "Kế hoạch phân bổ ngân sách."],
+                answer: 2,
+                explanation: "Khái niệm chuẩn xác của Kế hoạch tài chính cá nhân trong SGK GDKT&PL 10 Bài 10."
+            },
+            {
+                id: "mcq_33", num: 33, type: "mcq", lesson: 10,
+                question: "Nội dung nào sau đây không phải đặc điểm của kế hoạch tài chính cá nhân dài hạn?",
+                options: [
+                    "Thực hiện mục tiêu ngắn hạn và trung hạn.",
+                    "Mục tiêu thường là khoản tiền lớn.",
+                    "Thời gian thực hiện dưới 6 tháng.",
+                    "Thời gian thực hiện trên 6 tháng."
+                ],
+                answer: 2,
+                explanation: "Kế hoạch tài chính cá nhân dài hạn có thời gian thực hiện trên 6 tháng; dưới 6 tháng là kế hoạch ngắn hạn hoặc trung hạn."
+            },
+            {
+                id: "mcq_34", num: 34, type: "mcq", lesson: 10,
+                question: "Bản kế hoạch về thu chi ngân sách nhằm thực hiện một mục tiêu tài chính trong một thời gian từ 3 đến 6 tháng được gọi là:",
+                options: [
+                    "kế hoạch tài chính cá nhân vô thời hạn.",
+                    "kế hoạch tài chính cá nhân ngắn hạn.",
+                    "kế hoạch tài chính cá nhân trung hạn.",
+                    "kế hoạch tài chính cá nhân dài hạn."
+                ],
+                answer: 2,
+                explanation: "Mốc thời gian từ 3 đến 6 tháng thuộc Kế hoạch tài chính cá nhân trung hạn."
+            },
+            {
+                id: "mcq_35", num: 35, type: "mcq", lesson: 10,
+                question: "Kế hoạch tài chính cá nhân ngắn hạn thường gắn với khoảng thời gian là:",
+                options: ["dưới 12 tháng.", "dưới 3 tháng.", "dưới 10 tháng.", "dưới 26 tháng."],
+                answer: 1,
+                explanation: "Kế hoạch tài chính cá nhân ngắn hạn thực hiện trong khoảng thời gian dưới 3 tháng."
+            },
+            {
+                id: "mcq_36", num: 36, type: "mcq", lesson: 10,
+                question: "Tầm quan trọng của việc kiểm soát tài chính cá nhân là gì?",
+                options: [
+                    "Giúp cá nhân sử dụng tiền hiệu quả.",
+                    "Giúp cá nhân đầu cơ tích trữ.",
+                    "Giúp cá nhân hưởng thụ cuộc sống.",
+                    "Giúp cá nhân gây quỹ từ thiện."
+                ],
+                answer: 0,
+                explanation: "Kiểm soát tài chính cá nhân giúp cân đối thu chi, tránh lãng phí và sử dụng đồng tiền một cách hiệu quả nhất."
+            },
+            {
+                id: "mcq_37", num: 37, type: "mcq", lesson: 10,
+                question: "Một trong những đặc điểm của kế hoạch tài chính cá nhân ngắn hạn là:",
+                options: ["có kế hoạch thực hiện lâu dài.", "thực hiện trong thời gian dài.", "gắn với một số tiền lớn.", "gắn với một số tiền nhỏ."],
+                answer: 3,
+                explanation: "Kế hoạch ngắn hạn (dưới 3 tháng) thường hướng tới mục tiêu nhỏ nên gắn với một số tiền nhỏ."
+            },
+            {
+                id: "mcq_38", num: 38, type: "mcq", lesson: 10,
+                question: "Để lập được kế hoạch tài chính cá nhân, cần lưu ý điều gì?",
+                options: [
+                    "Tư duy hệ thống và có tầm nhìn xa.",
+                    "Khả năng trả nợ của bản thân.",
+                    "Uy tín và khả năng sử dụng tiền của cá nhân.",
+                    "Loại kế hoạch tài chính và mục tiêu tài chính cá nhân tương ứng."
+                ],
+                answer: 3,
+                explanation: "Khi lập kế hoạch tài chính cá nhân cần xác định rõ loại kế hoạch (ngắn/trung/dài hạn) phù hợp với mục tiêu tài chính tương ứng."
+            },
+            {
+                id: "mcq_39", num: 39, type: "mcq", lesson: 10,
+                question: "Khi thực hiện thu chi, nếu cá nhân chi vượt mức quy định thì cá nhân cần phải làm gì?",
+                options: [
+                    "Xin tiền ba mẹ bù vào.",
+                    "Cắt giảm các khoản chi không thiết yếu.",
+                    "Cắt giảm các khoản chi thiết yếu.",
+                    "Ghi nợ, kế hoạch tài chính lần sau bù lại."
+                ],
+                answer: 1,
+                explanation: "Nguyên tắc điều chỉnh chi tiêu hợp lý là cắt giảm các khoản chi không thiết yếu (giải trí, mua sắm tùy hứng...) để đảm bảo cân đối ngân sách."
+            },
+            {
+                id: "mcq_40", num: 40, type: "mcq", lesson: 10,
+                question: "Có mấy loại kế hoạch tài chính cá nhân?",
+                options: ["5", "6", "3", "4"],
+                answer: 2,
+                explanation: "Có 3 loại kế hoạch tài chính cá nhân: ngắn hạn (dưới 3 tháng), trung hạn (3 – 6 tháng) và dài hạn (trên 6 tháng)."
+            },
+            {
+                id: "mcq_41", num: 41, type: "mcq", lesson: 10,
+                question: "Do gia đình có hoàn cảnh khó khăn, bố mẹ thường xuyên đau yếu, H đã quyết tâm lên kế hoạch vừa tiết kiệm chi tiêu vừa kiếm tiền để mua quần áo và dụng cụ học tập cho năm học mới vào tháng 9/2023. Trong trường hợp này bạn H nên xây dựng loại kế hoạch tài chính nào sau đây?",
+                options: ["Kế hoạch vô thời hạn.", "Kế hoạch ngắn hạn.", "Kế hoạch dài hạn.", "Kế hoạch trung hạn."],
+                answer: 3,
+                explanation: "Thời gian chuẩn bị cho năm học mới kéo dài khoảng từ 3 đến 6 tháng nên thuộc Kế hoạch trung hạn."
+            },
+            {
+                id: "mcq_42", num: 42, type: "mcq", lesson: 10,
+                question: "H là học sinh lớp 10. Cuối năm học, H nhận danh hiệu học sinh xuất sắc của trường cùng khoản tiền thưởng là 200.000 đồng. H muốn lập một kế hoạch tài chính đến khi học xong lớp 12. Với số tiền dành dụm được, H dự định sẽ mua một chiếc điện thoại thông minh, một đôi giày mới và thi lấy bằng lái xe máy. Trong trường hợp này H nên lựa chọn kế hoạch tài chính cá nhân nào?",
+                options: [
+                    "Kế hoạch tài chính cá nhân ngắn hạn.",
+                    "Kế hoạch tài chính cá nhân vô hạn.",
+                    "Kế hoạch tài chính cá nhân dài hạn.",
+                    "Kế hoạch tài chính cá nhân trung hạn."
+                ],
+                answer: 2,
+                explanation: "Khoảng thời gian từ cuối lớp 10 đến hết lớp 12 là 2 năm (trên 6 tháng) với mục tiêu số tiền lớn -> Kế hoạch tài chính cá nhân dài hạn."
+            },
+            {
+                id: "mcq_43", num: 43, type: "mcq", lesson: 10,
+                question: "Được biết 2 tháng sau là sinh nhật mẹ, bạn H quyết định lập kế hoạch tài chính cá nhân để tiết kiệm tiền mua quà sinh nhật, H dự định tiết kiệm chi tiêu và sẽ làm một số đồ handmade để bán online. Kế hoạch tài chính cá nhân của bạn H thuộc loại kế hoạch nào dưới đây?",
+                options: ["Dài hạn.", "Vô thời hạn.", "Ngắn hạn.", "Trung hạn."],
+                answer: 2,
+                explanation: "Mục tiêu thực hiện trong 2 tháng (dưới 3 tháng) nên thuộc loại Kế hoạch ngắn hạn."
+            },
+            {
+                id: "mcq_44", num: 44, type: "mcq", lesson: 6,
+                passage: "Doanh nghiệp A ký hợp đồng nhập khẩu 1000 chiếc máy điều hòa không khí loại có công suất 18.000 BTU/máy, 20 xe ô tô loại 4 chỗ ngồi, 30 chiếc xe khách loại 45 chỗ ngồi và 70 ô tô tải.",
+                question: "Khi nhập khẩu ô tô, doanh nghiệp A không phải nộp loại thuế nào dưới đây?",
+                options: ["Thuế tiêu thụ đặc biệt.", "Thuế giá trị gia tăng.", "Thuế nhập khẩu.", "Thuế xuất khẩu."],
+                answer: 3,
+                explanation: "Doanh nghiệp A thực hiện hoạt động nhập khẩu hàng hóa từ nước ngoài về nên không phải nộp Thuế xuất khẩu."
+            },
+            {
+                id: "mcq_45", num: 45, type: "mcq", lesson: 6,
+                passage: "Doanh nghiệp A ký hợp đồng nhập khẩu 1000 chiếc máy điều hòa không khí loại có công suất 18.000 BTU/máy, 20 xe ô tô loại 4 chỗ ngồi, 30 chiếc xe khách loại 45 chỗ ngồi và 70 ô tô tải.",
+                question: "Khi nhập khẩu dòng điều hòa không khí, doanh nghiệp A không phải nộp loại thuế nào dưới đây?",
+                options: ["Thuế tiêu thụ đặc biệt.", "Thuế giá trị gia tăng.", "Thuế nhập khẩu.", "Thuế bảo vệ môi trường."],
+                answer: 3,
+                explanation: "Điều hòa không khí công suất từ 90.000 BTU trở xuống chịu thuế nhập khẩu, thuế TTĐB và thuế GTGT; không thuộc đối tượng chịu thuế bảo vệ môi trường."
+            },
+            {
+                id: "mcq_46", num: 46, type: "mcq", lesson: 6,
+                passage: "Doanh nghiệp A ký hợp đồng nhập khẩu 1000 chiếc máy điều hòa không khí loại có công suất 18.000 BTU/máy, 20 xe ô tô loại 4 chỗ ngồi, 30 chiếc xe khách loại 45 chỗ ngồi và 70 ô tô tải.",
+                question: "Doanh nghiệp A trong quá trình hoạt động phải nộp loại thuế trực thu nào dưới đây?",
+                options: ["Thuế bảo vệ môi trường.", "Thuế thu nhập doanh nghiệp.", "Thuế nhập khẩu hàng hóa.", "Thuế tiêu thụ đặc biệt."],
+                answer: 1,
+                explanation: "Thuế thu nhập doanh nghiệp (TNDN) đánh trực tiếp vào lợi nhuận của doanh nghiệp nên là thuế trực thu."
+            },
+            {
+                id: "mcq_47", num: 47, type: "mcq", lesson: 7,
+                passage: "Doanh nghiệp A ký hợp đồng nhập khẩu 1000 chiếc máy điều hòa không khí loại có công suất 18.000 BTU/máy, 20 xe ô tô loại 4 chỗ ngồi, 30 chiếc xe khách loại 45 chỗ ngồi và 70 ô tô tải.",
+                question: "Xét về hoạt động của nền kinh tế, doanh nghiệp A thuộc chủ thể nào dưới đây?",
+                options: ["Chủ thể trung gian.", "Chủ thể sản xuất.", "Chủ thể tiêu dùng.", "Chủ thể nhà nước."],
+                answer: 1,
+                explanation: "Các doanh nghiệp kinh doanh, cung cấp hàng hóa/dịch vụ cho thị trường thuộc nhóm Chủ thể sản xuất trong nền kinh tế."
+            },
+            {
+                id: "mcq_48", num: 48, type: "mcq", lesson: 7,
+                passage: "Hợp tác xã Q hoạt động trong lĩnh vực vận tải với các loại hình kinh doanh, dịch vụ như: dịch vụ vận tải hàng hóa, vận tải hành khách theo tuyến cố định và theo hợp đồng, vận tải hành khách công cộng bằng xe buýt... Hợp tác xã có 38 thành viên tự nguyện hợp tác với nhau cùng góp vốn. Hợp tác xã hoạt động trên cơ sở tự chủ, tự chịu trách nhiệm, bình đẳng và dân chủ trong quản lí. Doanh thu hợp tác xã liên tục tăng từng năm, nâng cao thu nhập bình quân cho các thành viên, người lao động.",
+                question: "Mô hình sản xuất được đề cập trong thông tin trên là?",
+                options: ["Hộ gia đình.", "Doanh nghiệp tư nhân.", "Hợp tác xã.", "Công ty tư nhân."],
+                answer: 2,
+                explanation: "Thông tin đề cập trực tiếp đến 'Hợp tác xã Q' với 38 thành viên tự nguyện góp vốn, quản lý dân chủ, bình đẳng."
+            },
+            {
+                id: "mcq_49", num: 49, type: "mcq", lesson: 7,
+                passage: "Hợp tác xã Q hoạt động trong lĩnh vực vận tải với các loại hình kinh doanh, dịch vụ như: dịch vụ vận tải hàng hóa, vận tải hành khách theo tuyến cố định và theo hợp đồng, vận tải hành khách công cộng bằng xe buýt... Hợp tác xã có 38 thành viên tự nguyện hợp tác với nhau cùng góp vốn. Hợp tác xã hoạt động trên cơ sở tự chủ, tự chịu trách nhiệm, bình đẳng và dân chủ trong quản lí. Doanh thu hợp tác xã liên tục tăng từng năm, nâng cao thu nhập bình quân cho các thành viên, người lao động.",
+                question: "Mô hình sản xuất kinh doanh trong thông tin trên không được hoạt động theo nguyên tắc nào dưới đây?",
+                options: ["Tự chủ về vốn.", "Tự chịu trách nhiệm.", "Dân chủ và bình đẳng.", "Phát hành cổ đông."],
+                answer: 3,
+                explanation: "Hợp tác xã là tổ chức kinh tế tập thể, không phải công ty cổ phần nên không được phát hành cổ phiếu/cổ đông."
+            },
+            {
+                id: "mcq_50", num: 50, type: "mcq", lesson: 7,
+                passage: "Hợp tác xã Q hoạt động trong lĩnh vực vận tải với các loại hình kinh doanh, dịch vụ như: dịch vụ vận tải hàng hóa, vận tải hành khách theo tuyến cố định và theo hợp đồng, vận tải hành khách công cộng bằng xe buýt... Hợp tác xã có 38 thành viên tự nguyện hợp tác với nhau cùng góp vốn. Hợp tác xã hoạt động trên cơ sở tự chủ, tự chịu trách nhiệm, bình đẳng và dân chủ trong quản lí. Doanh thu hợp tác xã liên tục tăng từng năm, nâng cao thu nhập bình quân cho các thành viên, người lao động.",
+                question: "Mô hình sản xuất kinh doanh được đề cập trong thông tin trên đóng vai trò là hoạt động nào dưới đây của nền kinh tế?",
+                options: ["Hoạt động sản xuất.", "Hoạt động tiêu dùng.", "Hoạt động trung gian.", "Hoạt động nhà nước."],
+                answer: 0,
+                explanation: "Hợp tác xã Q cung cấp dịch vụ vận tải đáp ứng nhu cầu xã hội nên thực hiện vai trò của Hoạt động sản xuất."
+            },
+            {
+                id: "mcq_51", num: 51, type: "mcq", lesson: 9,
+                passage: "Để đảm bảo học sinh, sinh viên có hoàn cảnh khó khăn không phải bỏ học, Chính phủ đã ban hành Quyết định 157/2007/QĐ-TTg và Quyết định số 853/QĐ-TTg về tín dụng đối với học sinh, sinh viên. Điều kiện cho vay đơn giản, học sinh, sinh viên đang sinh sống trong hộ gia đình cư trú hợp pháp tại địa phương nơi cho vay có đủ điều kiện tiêu chuẩn, sinh viên năm nhất có giấy báo trúng tuyển hoặc giấy xác nhận được vào học của nhà trường sẽ được vay 2.500.000 đồng/tháng với lãi suất 0.65%/tháng.",
+                question: "Việc thực hiện cho vay đối với học sinh sinh viên trong thông tin trên được thực hiện thông qua:",
+                options: ["ngân hàng chính sách xã hội.", "ngân hàng thương mại.", "kho bạc nhà nước.", "quỹ hỗ trợ môi trường."],
+                answer: 0,
+                explanation: "Chính sách tín dụng ưu đãi của Chính phủ dành cho học sinh, sinh viên khó khăn được triển khai thông qua Ngân hàng Chính sách xã hội."
+            },
+            {
+                id: "mcq_52", num: 52, type: "mcq", lesson: 9,
+                passage: "Để đảm bảo học sinh, sinh viên có hoàn cảnh khó khăn không phải bỏ học, Chính phủ đã ban hành Quyết định 157/2007/QĐ-TTg và Quyết định số 853/QĐ-TTg về tín dụng đối với học sinh, sinh viên. Điều kiện cho vay đơn giản, học sinh, sinh viên đang sinh sống trong hộ gia đình cư trú hợp pháp tại địa phương nơi cho vay có đủ điều kiện tiêu chuẩn, sinh viên năm nhất có giấy báo trúng tuyển hoặc giấy xác nhận được vào học của nhà trường sẽ được vay 2.500.000 đồng/tháng với lãi suất 0.65%/tháng.",
+                question: "Thông tin trên đề cập đến loại hình tín dụng nào dưới đây?",
+                options: ["Tín dụng nhà nước.", "Tín dụng tiêu dùng.", "Tín dụng thương mại.", "Tín dụng ngân hàng."],
+                answer: 0,
+                explanation: "Nhà nước ban hành chính sách tín dụng ưu đãi hỗ trợ học sinh, sinh viên từ nguồn vốn ngân sách là loại hình Tín dụng nhà nước."
+            },
+            {
+                id: "mcq_53", num: 53, type: "mcq", lesson: 9,
+                passage: "Để đảm bảo học sinh, sinh viên có hoàn cảnh khó khăn không phải bỏ học, Chính phủ đã ban hành Quyết định 157/2007/QĐ-TTg và Quyết định số 853/QĐ-TTg về tín dụng đối với học sinh, sinh viên. Điều kiện cho vay đơn giản, học sinh, sinh viên đang sinh sống trong hộ gia đình cư trú hợp pháp tại địa phương nơi cho vay có đủ điều kiện tiêu chuẩn, sinh viên năm nhất có giấy báo trúng tuyển hoặc giấy xác nhận được vào học của nhà trường sẽ được vay 2.500.000 đồng/tháng với lãi suất 0.65%/tháng.",
+                question: "Nguồn vốn cho sinh viên vay ưu đãi được lấy từ:",
+                options: ["các ngân sách nhà nước.", "nguồn trả nợ của sinh viên.", "học phí của các trường.", "hỗ trợ của địa phương."],
+                answer: 0,
+                explanation: "Tín dụng chính sách xã hội của Nhà nước sử dụng nguồn vốn được cấp và hỗ trợ lãi suất từ ngân sách nhà nước."
+            },
+            {
+                id: "mcq_54", num: 54, type: "mcq", lesson: 8,
+                passage: "Để có thêm vốn thực hiện dự án nuôi tôm thương phẩm, anh A quyết định đến ngân hàng đề nghị được vay tiền. Sau khi xem xét mục đích, hiệu quả sử dụng vốn, khả năng hoàn trả nợ vay, trong quá khứ anh A luôn trả nợ đúng hạn, thời hạn trả nợ đúng theo cam kết, ngân hàng tin tưởng và quyết định cho anh A vay 100 triệu đồng với lãi suất ưu đãi, thời hạn vay 2 năm. Anh A cam kết sẽ hoàn trả đầy đủ số tiền vay cộng thêm phần tiền lãi đúng kì hạn đã thỏa thuận với phía ngân hàng.",
+                question: "Xét về bản chất của tín dụng thì mối quan hệ giữa anh A và ngân hàng là mối quan hệ giữa:",
+                options: ["người đi vay với nhau.", "người cho vay với nhau.", "người cho vay với người vay.", "người sở hữu vốn."],
+                answer: 2,
+                explanation: "Tín dụng là quan hệ kinh tế giữa chủ thể sở hữu vốn (người cho vay - ngân hàng) và chủ thể sử dụng vốn (người vay - anh A)."
+            },
+            {
+                id: "mcq_55", num: 55, type: "mcq", lesson: 8,
+                passage: "Để có thêm vốn thực hiện dự án nuôi tôm thương phẩm, anh A quyết định đến ngân hàng đề nghị được vay tiền. Sau khi xem xét mục đích, hiệu quả sử dụng vốn, khả năng hoàn trả nợ vay, trong quá khứ anh A luôn trả nợ đúng hạn, thời hạn trả nợ đúng theo cam kết, ngân hàng tin tưởng và quyết định cho anh A vay 100 triệu đồng với lãi suất ưu đãi, thời hạn vay 2 năm. Anh A cam kết sẽ hoàn trả đầy đủ số tiền vay cộng thêm phần tiền lãi đúng kì hạn đã thỏa thuận với phía ngân hàng.",
+                question: "Vai trò của tín dụng được thể hiện trong thông tin trên là:",
+                options: ["phục vụ mở rộng sản xuất.", "đầu tư nhà ở và bất động sản.", "đầu tư kinh doanh chứng khoán.", "tiêu dùng cá nhân."],
+                answer: 0,
+                explanation: "Anh A vay vốn ngân hàng để thực hiện dự án nuôi tôm thương phẩm -> tín dụng phục vụ mở rộng sản xuất kinh doanh."
+            },
+            {
+                id: "mcq_56", num: 56, type: "mcq", lesson: 8,
+                passage: "Để có thêm vốn thực hiện dự án nuôi tôm thương phẩm, anh A quyết định đến ngân hàng đề nghị được vay tiền. Sau khi xem xét mục đích, hiệu quả sử dụng vốn, khả năng hoàn trả nợ vay, trong quá khứ anh A luôn trả nợ đúng hạn, thời hạn trả nợ đúng theo cam kết, ngân hàng tin tưởng và quyết định cho anh A vay 100 triệu đồng với lãi suất ưu đãi, thời hạn vay 2 năm. Anh A cam kết sẽ hoàn trả đầy đủ số tiền vay cộng thêm phần tiền lãi đúng kì hạn đã thỏa thuận với phía ngân hàng.",
+                question: "Yếu tố nào dưới đây quyết định việc ngân hàng tin tưởng và quyết định cho anh A vay 100 triệu đồng với lãi suất ưu đãi, thời hạn vay 2 năm?",
+                options: ["Lịch sử cá nhân đáng tin cậy.", "Có nhiều tài sản thế chấp.", "Có nhiều quan hệ xã hội.", "Không cần hoàn trả đúng hạn."],
+                answer: 0,
+                explanation: "Trong quá khứ anh A luôn trả nợ đúng hạn, đúng cam kết nên tạo dựng được lịch sử cá nhân đáng tin cậy (uy tín tín dụng)."
+            },
+            {
+                id: "mcq_57", num: 57, type: "mcq", lesson: 10,
+                passage: "Bắt đầu lên lớp 10, bạn T tập lập kế hoạch tài chính cá nhân để đạt được các mục tiêu đề ra. Hằng tháng, T lập kế hoạch chi tiêu của cá nhân để cân đối thu hợp lí. Một khoản chi tiêu được T phân chia rõ ràng như chi phí sinh hoạt, học tập, giải trí và tiền tiết kiệm. Với số tiền tiết kiệm được trong 1 năm, T dự định lên lớp 11 sẽ mua một khoá học luyện thi trực tuyến.",
+                question: "Trong trường hợp này bạn T đã thực hiện bước nào dưới đây của việc lập kế hoạch tài chính cá nhân?",
+                options: [
+                    "Tuân thủ kế hoạch đề ra.",
+                    "Xác định tình hình tài chính.",
+                    "Thiết lập quy tắc chi tiêu cụ thể.",
+                    "Điều chỉnh kế hoạch linh hoạt."
+                ],
+                answer: 2,
+                explanation: "Việc phân chia rõ ràng các khoản chi phí sinh hoạt, học tập, giải trí và tiền tiết kiệm thể hiện bước Thiết lập quy tắc chi tiêu cụ thể."
+            },
+            {
+                id: "mcq_58", num: 58, type: "mcq", lesson: 10,
+                passage: "Bắt đầu lên lớp 10, bạn T tập lập kế hoạch tài chính cá nhân để đạt được các mục tiêu đề ra. Hằng tháng, T lập kế hoạch chi tiêu của cá nhân để cân đối thu hợp lí. Một khoản chi tiêu được T phân chia rõ ràng như chi phí sinh hoạt, học tập, giải trí và tiền tiết kiệm. Với số tiền tiết kiệm được trong 1 năm, T dự định lên lớp 11 sẽ mua một khoá học luyện thi trực tuyến.",
+                question: "Kế hoạch tài chính cá nhân của T là loại kế hoạch:",
+                options: ["Ngắn hạn.", "Vô thời hạn.", "Trung hạn.", "Dài hạn."],
+                answer: 3,
+                explanation: "Tiết kiệm trong 1 năm (12 tháng > 6 tháng) để thực hiện mục tiêu nên thuộc Kế hoạch tài chính cá nhân dài hạn."
+            },
+            {
+                id: "mcq_59", num: 59, type: "mcq", lesson: 10,
+                passage: "Bắt đầu lên lớp 10, bạn T tập lập kế hoạch tài chính cá nhân để đạt được các mục tiêu đề ra. Hằng tháng, T lập kế hoạch chi tiêu của cá nhân để cân đối thu hợp lí. Một khoản chi tiêu được T phân chia rõ ràng như chi phí sinh hoạt, học tập, giải trí và tiền tiết kiệm. Với số tiền tiết kiệm được trong 1 năm, T dự định lên lớp 11 sẽ mua một khoá học luyện thi trực tuyến.",
+                question: "Đâu là mục tiêu cần đạt được trong kế hoạch tài chính cá nhân của bạn T?",
+                options: [
+                    "Cân đối chi tiêu hợp lý.",
+                    "Mua khóa học luyện thi trực tuyến.",
+                    "Phân chia rõ các khoản chi tiêu.",
+                    "Lập kế hoạch chi tiêu cá nhân."
+                ],
+                answer: 1,
+                explanation: "Mục tiêu tài chính cuối cùng mà T hướng tới sau 1 năm tiết kiệm là 'mua một khóa học luyện thi trực tuyến'."
+            },
+
+            // --- PHẦN II: 5 CÂU TRẮC NGHIỆM ĐÚNG/SAI (MỖI CÂU 4 Ý a, b, c, d) ---
+            {
+                id: "tf_1", num: 1, type: "tf", lesson: 6,
+                passage: "Doanh nghiệp A và B được cấp giấy phép khai thác khoáng sản. Hai doanh nghiệp này không chỉ khai thác và cung cấp cho các đơn vị trong nước, mà còn tiến hành xuất khẩu khoáng sản thô sang một số nước. Trong quá trình hoạt động, doanh nghiệp luôn tuân thủ các quy định về bảo vệ môi trường cũng như kê khai thuế với cơ quan chức năng. Trong năm 2023, nhờ vốn hỗ trợ từ quỹ hỗ trợ doanh nghiệp nhỏ và vừa của nhà nước, công ty đã mạnh dạn đầu tư để mở rộng sản xuất và thị trường tiêu thụ. Nhờ đó vị trí của công ty ngày càng được nâng cao.",
+                statements: [
+                    { key: "a", text: "Doanh nghiệp A và B phải nộp phí bảo vệ môi trường.", answer: true, explain: "Đúng. Khai thác khoáng sản tác động trực tiếp tới môi trường nên phải nộp phí bảo vệ môi trường theo quy định." },
+                    { key: "b", text: "Chỉ có doanh nghiệp A phải nộp thuế xuất khẩu, còn doanh nghiệp B thì không phải nộp.", answer: false, explain: "Sai. Cả hai doanh nghiệp A và B đều tiến hành xuất khẩu khoáng sản thô nên đều bình đẳng thực hiện nghĩa vụ nộp thuế xuất khẩu." },
+                    { key: "c", text: "Cả hai doanh nghiệp đều nộp thuế theo quy định của pháp luật.", answer: true, explain: "Đúng. Thông tin nêu rõ doanh nghiệp luôn tuân thủ kê khai và nộp thuế với cơ quan chức năng." },
+                    { key: "d", text: "Nhờ có nguồn vốn hỗ trợ từ nhà nước mà vị thế của công ty ngày càng được nâng cao.", answer: true, explain: "Đúng. Nhờ vốn hỗ trợ từ nhà nước, công ty mở rộng sản xuất, thị trường và nâng cao vị thế." }
+                ]
+            },
+            {
+                id: "tf_2", num: 2, type: "tf", lesson: 7,
+                passage: "Nhận thấy nhu cầu du lịch cộng đồng tăng cao, gia đình anh X gồm 5 thành viên đã xây dựng homestay phát triển du lịch bản làng hòa nhập với thiên nhiên. Hoạt động kinh doanh của gia đình vừa tạo ra việc làm, giúp cải thiện điều kiện kinh tế và thực hiện đúng quy định của nhà nước. Để mở rộng thêm hoạt động kinh doanh hàng lưu niệm, gia đình anh X đã liên kết với các gia đình khác trong thôn thành lập hợp tác xã Tân Việt với các hộ gia đình làm xã viên, góp vốn để cùng tổ chức kinh doanh hàng lưu niệm. Nhờ có sự hỗ trợ lẫn nhau nên các hộ gia đình đã làm ăn ngày một phát đạt, thu hút nhiều khách du lịch và tạo được nhiều việc làm cho người dân trong thôn.",
+                statements: [
+                    { key: "a", text: "Mô hình kinh doanh homestay của gia đình anh X là loại hình công ty trách nhiệm hữu hạn hai thành viên trở lên.", answer: false, explain: "Sai. Gia đình anh X gồm 5 thành viên trong gia đình tự đầu tư làm chủ là mô hình kinh tế hộ gia đình." },
+                    { key: "b", text: "Hợp tác xã Tân Việt là mô hình kinh tế tập thể, sở hữu tập thể, các thành viên có vai trò bình đẳng.", answer: true, explain: "Đúng. Hợp tác xã hoạt động dựa trên sở hữu tập thể và nguyên tắc bình đẳng, dân chủ giữa các thành viên." },
+                    { key: "c", text: "Hoạt động kinh doanh này góp phần tạo ra dịch vụ du lịch đáp ứng theo yêu cầu của người tiêu dùng.", answer: true, explain: "Đúng. Hoạt động homestay và hàng lưu niệm đáp ứng nhu cầu du lịch cộng đồng ngày càng tăng của du khách." },
+                    { key: "d", text: "Mô hình hợp tác xã là mô hình kinh tế vừa thể hiện tính kinh tế vừa thể hiện tính xã hội.", answer: true, explain: "Đúng. Hợp tác xã vừa tạo doanh thu/lợi ích kinh tế vừa tương trợ lẫn nhau, giải quyết việc làm cho người dân địa phương." }
+                ]
+            },
+            {
+                id: "tf_3", num: 3, type: "tf", lesson: 9,
+                passage: "Từ nhiều năm nay, chính sách vay vốn ngân hàng của Chính phủ về tín dụng đối với học sinh, sinh viên đã giúp nhiều em có hoàn cảnh khó khăn thực hiện được ước mơ đến giảng đường đại học. Nhờ nguồn vốn này, nhiều em có điều kiện nâng cao kiến thức, có thêm cơ hội tìm kiếm việc làm và phát triển bản thân, có thu nhập để thực hiện nghĩa vụ hoàn trả vốn vay của ngân hàng.",
+                statements: [
+                    { key: "a", text: "Nhiều sinh viên có hoàn cảnh khó khăn được tiếp cận nguồn vốn tín dụng ưu đãi của Nhà nước.", answer: true, explain: "Đúng. Chính sách tín dụng học sinh, sinh viên giúp các em có hoàn cảnh khó khăn tiếp cận vốn vay ưu đãi." },
+                    { key: "b", text: "Vì là nguồn vốn ưu đãi nên các sinh viên không phải hoàn trả lại số tiền gốc và lãi cho ngân hàng.", answer: false, explain: "Sai. Tín dụng luôn mang tính hoàn trả cả gốc và lãi; sau khi ra trường có thu nhập, sinh viên phải thực hiện nghĩa vụ trả nợ." },
+                    { key: "c", text: "Việc sinh viên được tiếp cận nguồn vốn của chính phủ là biểu hiện vai trò của ngân sách nhà nước.", answer: true, explain: "Đúng. Tín dụng nhà nước sử dụng nguồn lực ngân sách nhà nước để thực hiện chính sách an sinh giáo dục." },
+                    { key: "d", text: "Quá trình học tập sinh viên sử dụng vốn tín dụng ưu đãi của hệ thống ngân hàng để chi trả chi phí học tập.", answer: true, explain: "Đúng. Sinh viên nhận vốn vay qua Ngân hàng Chính sách xã hội để trang trải chi phí học tập, sinh hoạt." }
+                ]
+            },
+            {
+                id: "tf_4", num: 4, type: "tf", lesson: 8,
+                passage: "Trên địa bàn xã X có doanh nghiệp A chuyên về nuôi trồng thủy sản, do dự báo nhu cầu thị trường sẽ tăng lên khi kinh tế thế giới phục hồi, doanh nghiệp quyết định mở rộng sản xuất. Để có nguồn vốn đáp ứng quá trình mở rộng này, một mặt doanh nghiệp A đã thỏa thuận với doanh nghiệp B một đơn vị cung cấp thức ăn chăn nuôi, theo đó doanh nghiệp B đồng ý bán chịu số lượng thức ăn chăn nuôi trị giá 10.000 triệu đồng cho doanh nghiệp A trong 1 năm với lãi suất ưu đãi khi mua chịu. Bên cạnh đó, do thường xuyên thanh toán đúng hạn, doanh nghiệp được các ngân hàng cho tiếp cận nguồn vốn vay ưu đãi trong lĩnh vực nông nghiệp với sự hỗ trợ về lãi suất của chính phủ.",
+                statements: [
+                    { key: "a", text: "Việc thỏa thuận giữa doanh nghiệp A và doanh nghiệp B là hình thức tín dụng thương mại.", answer: true, explain: "Đúng. Doanh nghiệp B bán chịu hàng hóa (thức ăn chăn nuôi) cho doanh nghiệp A là hình thức tín dụng thương mại." },
+                    { key: "b", text: "Doanh nghiệp được các ngân hàng cho tiếp cận nguồn vốn vay ưu đãi trong lĩnh vực thủy sản với sự hỗ trợ về lãi suất của chính phủ là thể hiện hình thức tín dụng nhà nước.", answer: true, explain: "Đúng. Chính phủ dùng ngân sách hỗ trợ lãi suất ưu đãi cho lĩnh vực nông - thủy sản là biểu hiện của tín dụng nhà nước." },
+                    { key: "c", text: "Chính phủ hỗ trợ lãi suất cho các doanh nghiệp thể hiện vai trò điều tiết của ngân sách nhà nước.", answer: true, explain: "Đúng. Nhà nước sử dụng ngân sách để kích thích phát triển ngành kinh tế trọng điểm." },
+                    { key: "d", text: "Dù khó khăn về nguồn vốn vay nhưng sau một năm doanh nghiệp A sẽ được tạo điều kiện miễn các lãi tức phải nộp.", answer: false, explain: "Sai. Doanh nghiệp được hưởng lãi suất ưu đãi nhưng vẫn phải có nghĩa vụ hoàn trả gốc và phần lãi theo cam kết." }
+                ]
+            },
+            {
+                id: "tf_5", num: 5, type: "tf", lesson: 7,
+                passage: "Gia đình ông X có 4 thành viên đầu tư xây dựng mô hình vườn – ao – chuồng trên diện tích hơn 5.000m², tổng kinh phí đầu tư hoàn thiện mô hình kinh tế của gia đình ông khoảng 360 triệu đồng. Thu nhập từ chăn nuôi lợn, gia cầm được ông dùng để quay vòng đầu tư tái sản xuất và mở rộng chuồng trại. Phần chất thải chăn nuôi dùng làm phân bón cho cây ăn quả và làm thức ăn cho cá. Đến nay, nguồn thực phẩm sạch của gia đình ông được người tiêu dùng săn đón, mở rộng mô hình sản xuất kinh doanh nông nghiệp sạch. Với mô hình kinh tế tổng hợp VAC phát triển ổn định, sau khi khấu trừ các chi phí gia đình ông X thu nhập từ 300 triệu đến 400 triệu đồng/năm.",
+                statements: [
+                    { key: "a", text: "Gia đình ông X đã vận dụng có hiệu quả mô hình kinh tế hộ gia đình.", answer: true, explain: "Đúng. Các thành viên trong gia đình ông X tự đầu tư vốn, sức lao động phát triển mô hình VAC đạt hiệu quả cao." },
+                    { key: "b", text: "Ông X có thể đăng ký kinh doanh tại nhiều địa điểm và có thể kêu gọi sự góp vốn của nhiều người khác ngoài gia đình.", answer: false, explain: "Sai. Theo quy định pháp luật, hộ kinh doanh chỉ được đăng ký kinh doanh tại một địa điểm và không huy động góp vốn rộng rãi ngoài thành viên gia đình." },
+                    { key: "c", text: "Ông X đóng vai trò là chủ thể sản xuất của nền kinh tế.", answer: true, explain: "Đúng. Gia đình ông X trực tiếp tạo ra sản phẩm nông nghiệp sạch cung cấp cho thị trường nên là chủ thể sản xuất." },
+                    { key: "d", text: "Ông X không phải đóng bất kỳ khoản thuế nào vì mô hình kinh doanh này gắn với hoạt động của gia đình.", answer: false, explain: "Sai. Hộ gia đình sản xuất kinh doanh có doanh thu trên ngưỡng quy định vẫn phải thực hiện nghĩa vụ nộp thuế theo pháp luật." }
+                ]
+            }
+        ];
+
+        const LESSON_NAMES = {
+            6: "Bài 6: Thuế",
+            7: "Bài 7: Sản xuất kinh doanh & Các mô hình SXKD",
+            8: "Bài 8: Tín dụng",
+            9: "Bài 9: Dịch vụ tín dụng",
+            10: "Bài 10: Lập kế hoạch tài chính cá nhân"
+        };
+
+        // ==================== 2. APP STATE & LOCAL STORAGE ====================
+        const STORAGE_KEY = "gdktpl10_hk1_2026_state_v1";
+        let state = {
+            theme: "light",
+            sound: true,
+            streak: 0,
+            // practiceAnswers: { [questionId]: { selected: number | {a: bool, b: bool...}, isCorrect: bool } }
+            practiceAnswers: {},
+            wrongIds: [],
+            bookmarkedIds: []
+        };
+
+        // Practice runtime state
+        let filteredQuestions = [...QUESTION_BANK];
+        let currentPracticeIdx = 0;
+        let currentShuffledOptions = null; // maps displayed index -> original option index
+
+        // Exam runtime state
+        let examQuestions = [];
+        let examAnswers = {}; // { [idx]: number | {a:bool, b:bool, c:bool, d:bool} }
+        let examFlagged = {};
+        let currentExamIdx = 0;
+        let examTimerInterval = null;
+        let examSecondsLeft = 45 * 60;
+        let examSubmitted = false;
+
+        // Review filter state
+        let reviewFilter = "all";
+
+        // Load saved state safely
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    state = { ...state, ...parsed };
+                }
+            } catch (e) {
+                console.warn("Could not load saved state:", e);
+            }
+            applyThemeUI();
+            updateSoundUI();
+            updateGlobalCounters();
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.warn("Could not save state:", e);
+            }
+            updateGlobalCounters();
+        }
+
+        // ==================== 3. SOUND EFFECTS (TONE.JS) ====================
+        let synth = null;
+        function playFeedbackSound(type) {
+            if (!state.sound || typeof Tone === "undefined") return;
+            try {
+                if (Tone.context.state !== "running") {
+                    Tone.start();
+                }
+                if (!synth) {
+                    synth = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.01, decay: 0.12, sustain: 0.05, release: 0.2 }
+                    }).toDestination();
+                    synth.volume.value = -10;
+                }
+                const now = Tone.now();
+                if (type === "correct") {
+                    synth.triggerAttackRelease(["C5", "E5", "G5"], "16n", now);
+                } else if (type === "wrong") {
+                    synth.triggerAttackRelease(["E4", "Eb4"], "16n", now);
+                } else if (type === "click") {
+                    synth.triggerAttackRelease("A4", "32n", now);
+                }
+            } catch (e) {
+                // Ignore audio errors on restricted browsers
+            }
+        }
+
+        function toggleSound() {
+            state.sound = !state.sound;
+            updateSoundUI();
+            saveState();
+            showToast(state.sound ? "Đã bật âm thanh phản hồi" : "Đã tắt âm thanh");
+        }
+
+        function updateSoundUI() {
+            document.getElementById("sound-icon").textContent = state.sound ? "🔊" : "🔇";
+        }
+
+        // ==================== 4. THEME & NAVIGATION ====================
+        function toggleTheme() {
+            state.theme = state.theme === "light" ? "dark" : "light";
+            applyThemeUI();
+            saveState();
+        }
+
+        function applyThemeUI() {
+            const html = document.documentElement;
+            const icon = document.getElementById("theme-icon");
+            if (state.theme === "dark") {
+                html.classList.add("dark");
+                icon.textContent = "☀️";
+            } else {
+                html.classList.remove("dark");
+                icon.textContent = "🌙";
+            }
+        }
+
+        function switchTab(tabName) {
+            const views = ["practice", "exam", "review", "cheatsheet", "analytics"];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                const btn = document.getElementById(`tab-${v}`);
+                if (v === tabName) {
+                    el.classList.remove("hidden");
+                    btn.className = "nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition bg-indigo-600 text-white shadow-sm";
+                } else {
+                    el.classList.add("hidden");
+                    btn.className = "nav-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-2 transition text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800";
+                }
+            });
+
+            if (tabName === "review") renderReviewList();
+            if (tabName === "analytics") renderAnalytics();
+        }
+
+        function updateGlobalCounters() {
+            const total = QUESTION_BANK.length;
+            const answeredCount = Object.keys(state.practiceAnswers).length;
+            const pct = Math.round((answeredCount / total) * 100);
+
+            document.getElementById("header-progress-bar").style.width = `${pct}%`;
+            document.getElementById("header-progress-text").textContent = `${pct}%`;
+            document.getElementById("streak-count").textContent = state.streak;
+
+            const uniqueReview = new Set([...state.wrongIds, ...state.bookmarkedIds]);
+            document.getElementById("review-badge").textContent = uniqueReview.size;
+        }
+
+        // ==================== 5. PRACTICE MODE LOGIC ====================
+        function applyPracticeFilters() {
+            const lessonVal = document.getElementById("filter-lesson").value;
+            const typeVal = document.getElementById("filter-type").value;
+            const shuffleQ = document.getElementById("toggle-shuffle-q").checked;
+
+            let list = QUESTION_BANK.filter(q => {
+                const matchLesson = lessonVal === "all" || q.lesson === Number(lessonVal);
+                const matchType = typeVal === "all" || q.type === typeVal;
+                return matchLesson && matchType;
+            });
+
+            if (shuffleQ) {
+                list = shuffleArray([...list]);
+            }
+
+            filteredQuestions = list;
+            currentPracticeIdx = 0;
+            renderPracticeGrid();
+            renderPracticeQuestion();
+        }
+
+        function renderPracticeGrid() {
+            const grid = document.getElementById("practice-grid");
+            grid.innerHTML = "";
+
+            filteredQuestions.forEach((q, idx) => {
+                const ans = state.practiceAnswers[q.id];
+                const isBookmarked = state.bookmarkedIds.includes(q.id);
+                const isCurrent = idx === currentPracticeIdx;
+
+                let baseClass = "h-9 rounded-lg text-xs font-bold flex items-center justify-center relative transition border ";
+                if (isCurrent) {
+                    baseClass += "ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-900 ";
+                }
+
+                if (ans) {
+                    if (ans.isCorrect) {
+                        baseClass += "bg-emerald-500 text-white border-emerald-600";
+                    } else {
+                        baseClass += "bg-rose-500 text-white border-rose-600";
+                    }
+                } else {
+                    baseClass += "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700";
+                }
+
+                const btn = document.createElement("button");
+                btn.className = baseClass;
+                btn.textContent = q.type === "tf" ? `II.${q.num}` : q.num;
+                btn.onclick = () => {
+                    currentPracticeIdx = idx;
+                    renderPracticeGrid();
+                    renderPracticeQuestion();
+                };
+
+                if (isBookmarked) {
+                    const dot = document.createElement("span");
+                    dot.className = "w-2 h-2 rounded-full bg-amber-400 absolute -top-0.5 -right-0.5 border border-white dark:border-slate-900";
+                    btn.appendChild(dot);
+                }
+
+                grid.appendChild(btn);
+            });
+        }
+
+        function renderPracticeQuestion() {
+            const card = document.getElementById("practice-card");
+            const counter = document.getElementById("practice-counter");
+
+            if (filteredQuestions.length === 0) {
+                card.innerHTML = `<p class="text-center text-slate-500 py-8">Không tìm thấy câu hỏi phù hợp bộ lọc.</p>`;
+                counter.textContent = "0 / 0";
+                return;
+            }
+
+            const q = filteredQuestions[currentPracticeIdx];
+            counter.textContent = `Câu ${currentPracticeIdx + 1} / ${filteredQuestions.length}`;
+
+            const isBookmarked = state.bookmarkedIds.includes(q.id);
+            const savedAns = state.practiceAnswers[q.id];
+
+            // Header badges
+            let html = `
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-4 border-b border-slate-100 dark:border-slate-800">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+                            ${q.type === "mcq" ? `Phần I • Câu ${q.num}` : `Phần II • Câu Đúng/Sai ${q.num}`}
+                        </span>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-semibold">
+                            ${LESSON_NAMES[q.lesson]}
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        ${savedAns ? `<button onclick="retrySinglePractice('${q.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 transition">↺ Làm lại câu này</button>` : ""}
+                        <button onclick="toggleBookmark('${q.id}')" title="Đánh dấu sao để ôn lại" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition flex items-center gap-1 ${isBookmarked ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-700 dark:text-amber-300' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500 hover:text-amber-500'}">
+                            <span>${isBookmarked ? "⭐ Đã lưu" : "☆ Đánh dấu"}</span>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Passage if exists
+            if (q.passage) {
+                html += `
+                    <div class="mb-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border-l-4 border-indigo-500 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                        <strong class="text-indigo-600 dark:text-indigo-400 block mb-1 uppercase text-xs tracking-wide">📖 Đọc thông tin tình huống:</strong>
+                        ${q.passage}
+                    </div>
+                `;
+            }
+
+            if (q.type === "mcq") {
+                html += `<h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug mb-5">${q.question}</h2>`;
+
+                const shuffleOpt = document.getElementById("toggle-shuffle-opt").checked;
+                let indices = [0, 1, 2, 3];
+                if (shuffleOpt && !savedAns) {
+                    indices = shuffleArray(indices);
+                }
+                currentShuffledOptions = indices;
+
+                const letters = ["A", "B", "C", "D"];
+                html += `<div class="space-y-2.5">`;
+                indices.forEach((origIdx, dispIdx) => {
+                    const optText = q.options[origIdx];
+                    let btnClass = "w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-start gap-3 text-sm sm:text-base ";
+                    let badgeClass = "w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs shrink-0 mt-0.5 ";
+
+                    if (!savedAns) {
+                        btnClass += "border-slate-200 dark:border-slate-700 hover:border-indigo-400 dark:hover:border-indigo-500 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/30 cursor-pointer";
+                        badgeClass += "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300";
+                    } else {
+                        if (origIdx === q.answer) {
+                            btnClass += "border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/40 text-emerald-900 dark:text-emerald-200 font-medium";
+                            badgeClass += "bg-emerald-500 text-white";
+                        } else if (origIdx === savedAns.selected) {
+                            btnClass += "border-rose-500 bg-rose-50/80 dark:bg-rose-950/40 text-rose-900 dark:text-rose-200";
+                            badgeClass += "bg-rose-500 text-white";
+                        } else {
+                            btnClass += "border-slate-200/60 dark:border-slate-800 opacity-60";
+                            badgeClass += "bg-slate-100 dark:bg-slate-800 text-slate-500";
+                        }
+                    }
+
+                    html += `
+                        <button onclick="selectPracticeMCQ(${origIdx})" ${savedAns ? "disabled" : ""} class="${btnClass}">
+                            <span class="${badgeClass}">${letters[dispIdx]}</span>
+                            <span class="flex-1 leading-relaxed">${optText}</span>
+                            ${savedAns && origIdx === q.answer ? '<span class="text-emerald-600 font-bold text-lg">✓</span>' : ''}
+                            ${savedAns && origIdx === savedAns.selected && origIdx !== q.answer ? '<span class="text-rose-600 font-bold text-lg">✕</span>' : ''}
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+
+                // Explanation box
+                if (savedAns) {
+                    html += `
+                        <div class="mt-5 p-4 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 text-xs sm:text-sm space-y-1 fade-in">
+                            <p class="font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                                💡 Giải thích chi tiết:
+                            </p>
+                            <p class="text-slate-700 dark:text-slate-300 leading-relaxed">${q.explanation}</p>
+                        </div>
+                    `;
+                }
+            } else if (q.type === "tf") {
+                // True/False 4 statements
+                html += `<p class="text-sm font-bold text-slate-800 dark:text-slate-200 mb-3">Hãy xác định tính Đúng hoặc Sai của mỗi phát biểu sau:</p>`;
+                const userTF = (savedAns && savedAns.selected) ? savedAns.selected : {};
+                const isSubmittedTF = Boolean(savedAns && savedAns.submitted);
+
+                html += `<div class="space-y-3">`;
+                q.statements.forEach(st => {
+                    const chosen = userTF[st.key]; // true | false | undefined
+                    html += `
+                        <div class="p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40 space-y-2.5">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <p class="text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+                                    <strong class="text-indigo-600 dark:text-indigo-400 mr-1">${st.key})</strong> ${st.text}
+                                </p>
+                                <div class="flex items-center gap-2 shrink-0">
+                                    <button onclick="selectPracticeTF('${st.key}', true)" ${isSubmittedTF ? "disabled" : ""}
+                                        class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${chosen === true ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 hover:border-indigo-400'}">
+                                        Đúng
+                                    </button>
+                                    <button onclick="selectPracticeTF('${st.key}', false)" ${isSubmittedTF ? "disabled" : ""}
+                                        class="px-3.5 py-1.5 rounded-lg text-xs font-bold border transition ${chosen === false ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 hover:border-indigo-400'}">
+                                        Sai
+                                    </button>
+                                </div>
+                            </div>
+                            ${isSubmittedTF ? `
+                                <div class="text-xs p-2.5 rounded-lg ${chosen === st.answer ? 'bg-emerald-100/80 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300' : 'bg-rose-100/80 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300'}">
+                                    <strong>${chosen === st.answer ? '✓ Chính xác' : '✕ Chưa chính xác'} (Đáp án: ${st.answer ? 'Đúng' : 'Sai'}):</strong> ${st.explain}
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+
+                if (!isSubmittedTF) {
+                    const ready = q.statements.every(st => userTF[st.key] !== undefined);
+                    html += `
+                        <div class="mt-4 flex justify-end">
+                            <button onclick="submitPracticeTF()" ${!ready ? "disabled" : ""}
+                                class="px-5 py-2.5 rounded-xl font-bold text-sm transition ${ready ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 cursor-not-allowed'}">
+                                Kiểm tra đáp án 4 ý
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+
+            card.innerHTML = html;
+        }
+
+        function selectPracticeMCQ(origIdx) {
+            const q = filteredQuestions[currentPracticeIdx];
+            if (!q || state.practiceAnswers[q.id]) return;
+
+            const isCorrect = origIdx === q.answer;
+            state.practiceAnswers[q.id] = { selected: origIdx, isCorrect };
+
+            if (isCorrect) {
+                state.streak += 1;
+                playFeedbackSound("correct");
+                // Remove from wrongIds if answered right now
+                state.wrongIds = state.wrongIds.filter(id => id !== q.id);
+            } else {
+                state.streak = 0;
+                playFeedbackSound("wrong");
+                if (!state.wrongIds.includes(q.id)) {
+                    state.wrongIds.push(q.id);
+                }
+            }
+
+            saveState();
+            renderPracticeGrid();
+            renderPracticeQuestion();
+        }
+
+        // Temporary holder for TF selections before checking
+        let tempTFSelections = {};
+        function selectPracticeTF(key, val) {
+            const q = filteredQuestions[currentPracticeIdx];
+            if (!q || (state.practiceAnswers[q.id] && state.practiceAnswers[q.id].submitted)) return;
+
+            playFeedbackSound("click");
+            if (!tempTFSelections[q.id]) tempTFSelections[q.id] = {};
+            tempTFSelections[q.id][key] = val;
+            state.practiceAnswers[q.id] = { selected: { ...tempTFSelections[q.id] }, submitted: false, isCorrect: false };
+            renderPracticeQuestion();
+        }
+
+        function submitPracticeTF() {
+            const q = filteredQuestions[currentPracticeIdx];
+            const sel = tempTFSelections[q.id];
+            if (!q || !sel) return;
+
+            const correctCount = q.statements.filter(st => sel[st.key] === st.answer).length;
+            const isAllCorrect = correctCount === 4;
+
+            state.practiceAnswers[q.id] = { selected: { ...sel }, submitted: true, isCorrect: isAllCorrect, correctCount };
+
+            if (isAllCorrect) {
+                state.streak += 1;
+                playFeedbackSound("correct");
+                state.wrongIds = state.wrongIds.filter(id => id !== q.id);
+            } else {
+                state.streak = 0;
+                playFeedbackSound("wrong");
+                if (!state.wrongIds.includes(q.id)) {
+                    state.wrongIds.push(q.id);
+                }
+            }
+
+            saveState();
+            renderPracticeGrid();
+            renderPracticeQuestion();
+        }
+
+        function retrySinglePractice(qId) {
+            delete state.practiceAnswers[qId];
+            delete tempTFSelections[qId];
+            saveState();
+            renderPracticeGrid();
+            renderPracticeQuestion();
+        }
+
+        function prevPracticeQuestion() {
+            if (currentPracticeIdx > 0) {
+                currentPracticeIdx--;
+                renderPracticeGrid();
+                renderPracticeQuestion();
+            }
+        }
+
+        function nextPracticeQuestion() {
+            if (currentPracticeIdx < filteredQuestions.length - 1) {
+                currentPracticeIdx++;
+                renderPracticeGrid();
+                renderPracticeQuestion();
+            }
+        }
+
+        function toggleBookmark(qId) {
+            const idx = state.bookmarkedIds.indexOf(qId);
+            if (idx >= 0) {
+                state.bookmarkedIds.splice(idx, 1);
+                showToast("Đã bỏ đánh dấu sao");
+            } else {
+                state.bookmarkedIds.push(qId);
+                showToast("⭐ Đã lưu vào Sổ tay ôn tập");
+            }
+            saveState();
+            renderPracticeGrid();
+            renderPracticeQuestion();
+        }
+
+        function resetPracticeProgress() {
+            openModal(
+                "Làm lại bộ câu hỏi đang lọc?",
+                "Tiến độ trả lời của các câu hỏi trong bộ lọc hiện tại sẽ được đặt lại để bạn luyện tập từ đầu.",
+                () => {
+                    filteredQuestions.forEach(q => {
+                        delete state.practiceAnswers[q.id];
+                        delete tempTFSelections[q.id];
+                    });
+                    saveState();
+                    renderPracticeGrid();
+                    renderPracticeQuestion();
+                    showToast("Đã đặt lại bộ câu hỏi!");
+                }
+            );
+        }
+
+        // ==================== 6. MOCK EXAM MODE (45 MIN, MOET SCORING) ====================
+        function startMockExam() {
+            // Pick 24 random MCQs and 4 random TFs
+            const allMCQ = shuffleArray(QUESTION_BANK.filter(q => q.type === "mcq")).slice(0, 24);
+            const allTF = shuffleArray(QUESTION_BANK.filter(q => q.type === "tf")).slice(0, 4);
+
+            // Shuffle options for each MCQ inside exam
+            examQuestions = [
+                ...allMCQ.map(q => {
+                    const order = shuffleArray([0, 1, 2, 3]);
+                    return { ...q, optionOrder: order };
+                }),
+                ...allTF
+            ];
+
+            examAnswers = {};
+            examFlagged = {};
+            currentExamIdx = 0;
+            examSubmitted = false;
+            examSecondsLeft = 45 * 60;
+
+            document.getElementById("exam-intro").classList.add("hidden");
+            document.getElementById("exam-workspace").classList.remove("hidden");
+            document.getElementById("exam-result-banner").classList.add("hidden");
+            document.getElementById("btn-submit-exam").classList.remove("hidden");
+            document.getElementById("btn-retake-exam").classList.add("hidden");
+
+            clearInterval(examTimerInterval);
+            updateExamTimerDisplay();
+            examTimerInterval = setInterval(() => {
+                examSecondsLeft--;
+                updateExamTimerDisplay();
+                if (examSecondsLeft <= 0) {
+                    clearInterval(examTimerInterval);
+                    gradeMockExam();
+                }
+            }, 1000);
+
+            renderExamNav();
+            renderExamQuestion();
+        }
+
+        function updateExamTimerDisplay() {
+            const mins = Math.floor(Math.max(0, examSecondsLeft) / 60);
+            const secs = Math.max(0, examSecondsLeft) % 60;
+            document.getElementById("exam-timer").textContent =
+                `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+        }
+
+        function renderExamNav() {
+            const grid = document.getElementById("exam-nav-grid");
+            grid.innerHTML = "";
+            let answeredTotal = 0;
+
+            examQuestions.forEach((q, idx) => {
+                const ans = examAnswers[idx];
+                const isDone = q.type === "mcq"
+                    ? ans !== undefined
+                    : (ans && Object.keys(ans).length === 4);
+                if (isDone) answeredTotal++;
+
+                let cls = "h-9 rounded-lg text-xs font-bold flex items-center justify-center relative border transition ";
+                if (idx === currentExamIdx) cls += "ring-2 ring-indigo-500 ring-offset-1 dark:ring-offset-slate-900 ";
+
+                if (examSubmitted) {
+                    if (q.type === "mcq") {
+                        cls += ans === q.answer ? "bg-emerald-500 text-white border-emerald-600" : "bg-rose-500 text-white border-rose-600";
+                    } else {
+                        const c = ans ? q.statements.filter(st => ans[st.key] === st.answer).length : 0;
+                        cls += c === 4 ? "bg-emerald-500 text-white border-emerald-600" : "bg-amber-500 text-white border-amber-600";
+                    }
+                } else if (isDone) {
+                    cls += "bg-indigo-600 text-white border-indigo-700";
+                } else {
+                    cls += "bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700";
+                }
+
+                const btn = document.createElement("button");
+                btn.className = cls;
+                btn.textContent = idx + 1;
+                btn.onclick = () => {
+                    currentExamIdx = idx;
+                    renderExamNav();
+                    renderExamQuestion();
+                };
+
+                if (examFlagged[idx]) {
+                    const dot = document.createElement("span");
+                    dot.className = "w-2 h-2 rounded-full bg-amber-400 absolute -top-0.5 -right-0.5";
+                    btn.appendChild(dot);
+                }
+
+                grid.appendChild(btn);
+            });
+
+            document.getElementById("exam-answered-count").textContent = `Đã làm: ${answeredTotal} / ${examQuestions.length} câu`;
+        }
+
+        function renderExamQuestion() {
+            const card = document.getElementById("exam-question-card");
+            const q = examQuestions[currentExamIdx];
+            document.getElementById("exam-q-indicator").textContent = `Câu ${currentExamIdx + 1} / ${examQuestions.length}`;
+
+            const flagged = Boolean(examFlagged[currentExamIdx]);
+            let html = `
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-4 border-b border-slate-100 dark:border-slate-800">
+                    <span class="px-2.5 py-1 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-xs font-bold">
+                        ${q.type === "mcq" ? `Phần I • Câu ${currentExamIdx + 1} (0.25đ)` : `Phần II • Câu ${currentExamIdx + 1} (Đúng/Sai - 1.0đ)`}
+                    </span>
+                    <button onclick="toggleExamFlag(${currentExamIdx})" class="px-3 py-1 rounded-lg text-xs font-bold border ${flagged ? 'bg-amber-100 border-amber-400 text-amber-800' : 'border-slate-200 dark:border-slate-700 text-slate-500'}">
+                        🚩 ${flagged ? "Đã cắm cờ xem lại" : "Đánh dấu xem lại"}
+                    </button>
+                </div>
+            `;
+
+            if (q.passage) {
+                html += `
+                    <div class="mb-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/70 border-l-4 border-indigo-500 text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                        ${q.passage}
+                    </div>
+                `;
+            }
+
+            if (q.type === "mcq") {
+                html += `<h3 class="text-base sm:text-lg font-bold mb-4">${q.question}</h3>`;
+                const letters = ["A", "B", "C", "D"];
+                const chosen = examAnswers[currentExamIdx];
+
+                html += `<div class="space-y-2.5">`;
+                q.optionOrder.forEach((origIdx, dispIdx) => {
+                    let btnCls = "w-full text-left p-3.5 rounded-xl border-2 transition flex items-start gap-3 text-sm sm:text-base ";
+                    if (!examSubmitted) {
+                        btnCls += chosen === origIdx
+                            ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-950/40 font-semibold"
+                            : "border-slate-200 dark:border-slate-700 hover:border-indigo-400";
+                    } else {
+                        if (origIdx === q.answer) {
+                            btnCls += "border-emerald-500 bg-emerald-50 dark:bg-emerald-950/40 font-semibold";
+                        } else if (origIdx === chosen) {
+                            btnCls += "border-rose-500 bg-rose-50 dark:bg-rose-950/40";
+                        } else {
+                            btnCls += "border-slate-200/60 dark:border-slate-800 opacity-60";
+                        }
+                    }
+
+                    html += `
+                        <button onclick="answerExamMCQ(${origIdx})" ${examSubmitted ? "disabled" : ""} class="${btnCls}">
+                            <span class="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 flex items-center justify-center font-bold text-xs shrink-0">${letters[dispIdx]}</span>
+                            <span class="flex-1">${q.options[origIdx]}</span>
+                        </button>
+                    `;
+                });
+                html += `</div>`;
+
+                if (examSubmitted) {
+                    html += `
+                        <div class="mt-4 p-3.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm">
+                            <strong>💡 Giải thích:</strong> ${q.explanation}
+                        </div>
+                    `;
+                }
+            } else {
+                const tfAns = examAnswers[currentExamIdx] || {};
+                html += `<div class="space-y-3">`;
+                q.statements.forEach(st => {
+                    const val = tfAns[st.key];
+                    html += `
+                        <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-700 space-y-2">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <p class="text-sm"><strong>${st.key})</strong> ${st.text}</p>
+                                <div class="flex gap-2 shrink-0">
+                                    <button onclick="answerExamTF('${st.key}', true)" ${examSubmitted ? "disabled" : ""}
+                                        class="px-3 py-1 rounded-lg text-xs font-bold border ${val === true ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-300 dark:border-slate-600'}">Đúng</button>
+                                    <button onclick="answerExamTF('${st.key}', false)" ${examSubmitted ? "disabled" : ""}
+                                        class="px-3 py-1 rounded-lg text-xs font-bold border ${val === false ? 'bg-indigo-600 text-white border-indigo-600' : 'border-slate-300 dark:border-slate-600'}">Sai</button>
+                                </div>
+                            </div>
+                            ${examSubmitted ? `
+                                <p class="text-xs p-2 rounded-lg ${val === st.answer ? 'bg-emerald-100/70 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300' : 'bg-rose-100/70 dark:bg-rose-950/50 text-rose-800 dark:text-rose-300'}">
+                                    Đáp án đúng: <strong>${st.answer ? "Đúng" : "Sai"}</strong> — ${st.explain}
+                                </p>
+                            ` : ''}
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            }
+
+            card.innerHTML = html;
+        }
+
+        function answerExamMCQ(origIdx) {
+            if (examSubmitted) return;
+            playFeedbackSound("click");
+            examAnswers[currentExamIdx] = origIdx;
+            renderExamNav();
+            renderExamQuestion();
+        }
+
+        function answerExamTF(key, val) {
+            if (examSubmitted) return;
+            playFeedbackSound("click");
+            if (!examAnswers[currentExamIdx]) examAnswers[currentExamIdx] = {};
+            examAnswers[currentExamIdx][key] = val;
+            renderExamNav();
+            renderExamQuestion();
+        }
+
+        function toggleExamFlag(idx) {
+            examFlagged[idx] = !examFlagged[idx];
+            renderExamNav();
+            renderExamQuestion();
+        }
+
+        function prevExamQuestion() {
+            if (currentExamIdx > 0) {
+                currentExamIdx--;
+                renderExamNav();
+                renderExamQuestion();
+            }
+        }
+
+        function nextExamQuestion() {
+            if (currentExamIdx < examQuestions.length - 1) {
+                currentExamIdx++;
+                renderExamNav();
+                renderExamQuestion();
+            }
+        }
+
+        function confirmSubmitExam() {
+            openModal(
+                "Nộp bài thi thử?",
+                "Hệ thống sẽ kết thúc tính giờ và chấm điểm chi tiết theo thang điểm 10 chuẩn Bộ GD&ĐT.",
+                () => gradeMockExam()
+            );
+        }
+
+        function gradeMockExam() {
+            clearInterval(examTimerInterval);
+            examSubmitted = true;
+
+            let part1Score = 0;
+            let part2Score = 0;
+            const tfPointsMap = { 0: 0, 1: 0.1, 2: 0.25, 3: 0.5, 4: 1.0 };
+
+            examQuestions.forEach((q, idx) => {
+                const ans = examAnswers[idx];
+                if (q.type === "mcq") {
+                    if (ans === q.answer) {
+                        part1Score += 0.25;
+                    } else if (!state.wrongIds.includes(q.id)) {
+                        state.wrongIds.push(q.id);
+                    }
+                } else {
+                    const correctSub = ans ? q.statements.filter(st => ans[st.key] === st.answer).length : 0;
+                    part2Score += tfPointsMap[correctSub] || 0;
+                    if (correctSub < 4 && !state.wrongIds.includes(q.id)) {
+                        state.wrongIds.push(q.id);
+                    }
+                }
+            });
+
+            saveState();
+
+            const totalScore = Math.round((part1Score + part2Score) * 100) / 100;
+            document.getElementById("exam-final-score").textContent = `${totalScore.toFixed(2)} / 10 điểm`;
+            document.getElementById("exam-score-breakdown").textContent =
+                `Phần I (Trắc nghiệm): ${part1Score.toFixed(2)}đ / 6.00đ  •  Phần II (Đúng/Sai): ${part2Score.toFixed(2)}đ / 4.00đ`;
+
+            const badge = document.getElementById("exam-feedback-badge");
+            if (totalScore >= 8.5) {
+                badge.textContent = "🏆 Xuất sắc! Sẵn sàng chinh phục điểm 9-10!";
+                if (typeof confetti === "function") {
+                    confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
+                }
+                playFeedbackSound("correct");
+            } else if (totalScore >= 6.5) {
+                badge.textContent = "👍 Khá tốt! Hãy xem lại các câu sai để tối ưu điểm.";
+            } else {
+                badge.textContent = "📚 Cần ôn kỹ lại Lý thuyết & Sổ tay câu sai nhé!";
+            }
+
+            document.getElementById("exam-result-banner").classList.remove("hidden");
+            document.getElementById("btn-submit-exam").classList.add("hidden");
+            document.getElementById("btn-retake-exam").classList.remove("hidden");
+
+            renderExamNav();
+            renderExamQuestion();
+        }
+
+        // ==================== 7. SMART REVIEW (WRONG & BOOKMARKED) ====================
+        function setReviewFilter(mode) {
+            reviewFilter = mode;
+            ["all", "wrong", "star"].forEach(m => {
+                const btn = document.getElementById(`rev-btn-${m}`);
+                btn.className = m === mode
+                    ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white"
+                    : "px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300";
+            });
+            renderReviewList();
+        }
+
+        function renderReviewList() {
+            const container = document.getElementById("review-list");
+            let ids = [];
+            if (reviewFilter === "wrong") ids = [...state.wrongIds];
+            else if (reviewFilter === "star") ids = [...state.bookmarkedIds];
+            else ids = Array.from(new Set([...state.wrongIds, ...state.bookmarkedIds]));
+
+            const items = QUESTION_BANK.filter(q => ids.includes(q.id));
+
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white dark:bg-slate-900 p-10 rounded-2xl border border-slate-200 dark:border-slate-800 text-center space-y-2">
+                        <div class="text-4xl">✨</div>
+                        <h3 class="font-bold text-base">Sổ tay hiện đang trống!</h3>
+                        <p class="text-xs sm:text-sm text-slate-500">Bạn chưa có câu làm sai nào hoặc chưa gắn sao câu hỏi nào.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const letters = ["A", "B", "C", "D"];
+            container.innerHTML = items.map(q => {
+                const isWrong = state.wrongIds.includes(q.id);
+                const isStar = state.bookmarkedIds.includes(q.id);
+
+                let bodyHtml = "";
+                if (q.type === "mcq") {
+                    bodyHtml = `
+                        <p class="font-bold text-sm sm:text-base mb-3">${q.question}</p>
+                        <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs sm:text-sm space-y-1">
+                            <p class="font-bold text-emerald-700 dark:text-emerald-300">✓ Đáp án đúng: ${letters[q.answer]}. ${q.options[q.answer]}</p>
+                            <p class="text-slate-600 dark:text-slate-300">${q.explanation}</p>
+                        </div>
+                    `;
+                } else {
+                    bodyHtml = `
+                        <div class="space-y-2">
+                            ${q.statements.map(st => `
+                                <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 text-xs sm:text-sm">
+                                    <span class="font-bold text-indigo-600 dark:text-indigo-400">${st.key})</span> ${st.text}
+                                    <span class="ml-2 px-2 py-0.5 rounded font-bold text-xs ${st.answer ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                                        ${st.answer ? 'Đúng' : 'Sai'}
+                                    </span>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${st.explain}</p>
+                                </div>
+                            `).join("")}
+                        </div>
+                    `;
+                }
+
+                return `
+                    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-xs font-bold">${LESSON_NAMES[q.lesson]}</span>
+                                ${isWrong ? `<span class="px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 text-xs font-bold">Từng làm sai</span>` : ""}
+                                ${isStar ? `<span class="px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-xs font-bold">⭐ Đánh dấu</span>` : ""}
+                            </div>
+                            <button onclick="removeFromReview('${q.id}')" class="text-xs font-semibold text-emerald-600 hover:underline">
+                                ✓ Đánh dấu đã thuộc (Xóa khỏi sổ)
+                            </button>
+                        </div>
+                        ${q.passage ? `<p class="text-xs text-slate-500 italic bg-slate-50 dark:bg-slate-800/50 p-3 rounded-xl">${q.passage}</p>` : ""}
+                        ${bodyHtml}
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function removeFromReview(qId) {
+            state.wrongIds = state.wrongIds.filter(id => id !== qId);
+            state.bookmarkedIds = state.bookmarkedIds.filter(id => id !== qId);
+            saveState();
+            renderReviewList();
+            showToast("Đã xóa câu hỏi khỏi sổ tay ôn tập!");
+        }
+
+        // ==================== 8. ANALYTICS BY LESSON ====================
+        function renderAnalytics() {
+            const container = document.getElementById("analytics-bars");
+            const lessons = [6, 7, 8, 9, 10];
+
+            container.innerHTML = lessons.map(lessonNum => {
+                const lessonQs = QUESTION_BANK.filter(q => q.lesson === lessonNum);
+                const total = lessonQs.length;
+                let correct = 0;
+                let attempted = 0;
+
+                lessonQs.forEach(q => {
+                    const ans = state.practiceAnswers[q.id];
+                    if (ans && (q.type === "mcq" || ans.submitted)) {
+                        attempted++;
+                        if (ans.isCorrect) correct++;
+                    }
+                });
+
+                const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+                const completion = Math.round((attempted / total) * 100);
+
+                let barColor = "bg-indigo-500";
+                if (attempted > 0) {
+                    if (accuracy >= 80) barColor = "bg-emerald-500";
+                    else if (accuracy >= 50) barColor = "bg-amber-500";
+                    else barColor = "bg-rose-500";
+                }
+
+                return `
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                            <strong class="text-slate-900 dark:text-white">${LESSON_NAMES[lessonNum]}</strong>
+                            <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                                Đã làm: ${attempted}/${total} câu (${completion}%) • Tỷ lệ đúng: <strong class="text-slate-900 dark:text-white">${accuracy}%</strong>
+                            </span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+                            <div class="h-full ${barColor} transition-all duration-500" style="width: ${accuracy}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function confirmClearAllData() {
+            openModal(
+                "Xóa toàn bộ dữ liệu học tập?",
+                "Hành động này sẽ xóa toàn bộ lịch sử làm bài, chuỗi Streak và sổ tay câu sai đã lưu trên trình duyệt.",
+                () => {
+                    state.practiceAnswers = {};
+                    state.wrongIds = [];
+                    state.bookmarkedIds = [];
+                    state.streak = 0;
+                    tempTFSelections = {};
+                    saveState();
+                    renderAnalytics();
+                    renderPracticeGrid();
+                    renderPracticeQuestion();
+                    showToast("Đã đặt lại toàn bộ dữ liệu!");
+                }
+            );
+        }
+
+        // ==================== 9. UTILITIES & KEYBOARD SHORTCUTS ====================
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            t.textContent = msg;
+            t.classList.remove("hidden");
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2500);
+        }
+
+        let modalCallback = null;
+        function openModal(title, msg, onConfirm) {
+            document.getElementById("modal-title").textContent = title;
+            document.getElementById("modal-message").textContent = msg;
+            modalCallback = onConfirm;
+            const modal = document.getElementById("custom-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
+
+        function closeModal() {
+            const modal = document.getElementById("custom-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+            modalCallback = null;
+        }
+
+        document.getElementById("modal-confirm").addEventListener("click", () => {
+            if (modalCallback) modalCallback();
+            closeModal();
+        });
+
+        // Keyboard shortcuts for Practice & Exam modes
+        document.addEventListener("keydown", (e) => {
+            if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+            const practiceVisible = !document.getElementById("view-practice").classList.contains("hidden");
+            const examVisible = !document.getElementById("view-exam").classList.contains("hidden") &&
+                                !document.getElementById("exam-workspace").classList.contains("hidden");
+
+            const keyMap = { "1": 0, "2": 1, "3": 2, "4": 3, "a": 0, "b": 1, "c": 2, "d": 3 };
+            const k = e.key.toLowerCase();
+
+            if (practiceVisible) {
+                if (e.key === "ArrowRight") nextPracticeQuestion();
+                else if (e.key === "ArrowLeft") prevPracticeQuestion();
+                else if (k in keyMap) {
+                    const q = filteredQuestions[currentPracticeIdx];
+                    if (q && q.type === "mcq" && currentShuffledOptions) {
+                        const origIdx = currentShuffledOptions[keyMap[k]];
+                        if (origIdx !== undefined) selectPracticeMCQ(origIdx);
+                    }
+                }
+            } else if (examVisible) {
+                if (e.key === "ArrowRight") nextExamQuestion();
+                else if (e.key === "ArrowLeft") prevExamQuestion();
+                else if (k in keyMap) {
+                    const q = examQuestions[currentExamIdx];
+                    if (q && q.type === "mcq" && q.optionOrder) {
+                        const origIdx = q.optionOrder[keyMap[k]];
+                        if (origIdx !== undefined) answerExamMCQ(origIdx);
+                    }
+                }
+            }
+        });
+
+        // Initialize on load
+        window.addEventListener("DOMContentLoaded", () => {
+            loadState();
+            applyPracticeFilters();
+        });
+    </script>
+</body>
+</html>
